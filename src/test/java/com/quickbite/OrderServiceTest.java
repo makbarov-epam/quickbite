@@ -36,6 +36,11 @@ public final class OrderServiceTest {
     @Test void rejectsUnknownRestaurant() {
         assertThrows(RuntimeException.class, () -> service.placeOrder(99, Map.of(101L, 1)));
     }
-
+    @Test
+    void rejectsItemFromAnotherRestaurant() {
+        service.addRestaurant(new Restaurant(2, "Night Noodles", "3 Station Rd", LocalTime.of(0, 0), LocalTime.MAX));
+        service.addMenuItem(new MenuItem(201, 2, "Ramen", 11.90, true));
+        assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(201L, 1)));
+    }
 
 }

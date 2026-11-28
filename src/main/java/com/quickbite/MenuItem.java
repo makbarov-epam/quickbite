@@ -24,4 +24,15 @@ public final class MenuItem {
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean available) { this.available = available; }
     @Override public String toString() { return "MenuItem{id=" + id + ", name='" + name + "', price=" + price + "}"; }
+
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof MenuItem menuItem)) return false;
+
+        return id == menuItem.id;
+    }
+    @Override
+    public int hashCode() {
+        return Long.hashCode(id);
+    }
 }

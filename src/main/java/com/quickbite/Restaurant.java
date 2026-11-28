@@ -26,4 +26,17 @@ public final class Restaurant {
     public LocalTime getClosesAt() { return closesAt; }
     public void setOpeningHours(LocalTime opensAt, LocalTime closesAt) { this.opensAt = opensAt; this.closesAt = closesAt; }
     @Override public String toString() { return "Restaurant{id=" + id + ", name='" + name + "'}"; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Restaurant restaurant)) return false;
+
+        return id == restaurant.id;
+    }
+    @Override
+    public int hashCode() {
+        return Long.hashCode(id);
+    }
+
 }

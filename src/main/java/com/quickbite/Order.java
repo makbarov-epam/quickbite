@@ -39,4 +39,16 @@ public final class Order {
         return "Order{id=" + id + ", status=" + status + ", total=" + getTotal() + "}";
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Order order)) return false;
+
+        return id == order.id;
+    }
+    @Override
+    public int hashCode() {
+        return Long.hashCode(id);
+    }
+
 }
