@@ -2,7 +2,9 @@ package com.quickbite;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Currency;
 import java.util.List;
+import java.util.Locale;
 
 public final class Order {
     private final long id;
@@ -26,10 +28,10 @@ public final class Order {
 
     public void setStatus(OrderStatus status) { this.status = status; }
 
-    public double getTotal() {
-        double total = 0;
+    public Money getTotal() {
+        Money total = Money.of("0", "USD");
         for (OrderItem item : items) {
-            total += item.getLineTotal();
+            total = total.plus(item.getLineTotal());
         }
         return total;
     }

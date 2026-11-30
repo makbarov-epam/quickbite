@@ -16,9 +16,9 @@ public final class OrderServiceTest {
     void setUp() {
         service = new OrderService();
         service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", LocalTime.of(0, 0), LocalTime.MAX));
-        service.addMenuItem(new MenuItem(101, 1, "Plov", 8.50, true));
-        service.addMenuItem(new MenuItem(102, 1, "Green tea", 2.20, true));
-        service.addMenuItem(new MenuItem(103, 1, "Samsa", 1.90, false));
+        service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true));
+        service.addMenuItem(new MenuItem(102, 1, "Green tea", Money.of("2.20", "USD"), true));
+        service.addMenuItem(new MenuItem(103, 1, "Samsa", Money.of("1.90", "USD"), false));
     }
 
     @Test
@@ -26,7 +26,7 @@ public final class OrderServiceTest {
         Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
         assertEquals(OrderStatus.PLACED, order.getStatus());
         assertEquals(2, order.getItems().size());
-        assertEquals(19.20, order.getTotal(), 0.0001);
+        assertEquals(Money.of("19.20", "USD"), order.getTotal());
     }
 
     @Test void rejectsUnavailableItem() {
@@ -39,8 +39,17 @@ public final class OrderServiceTest {
     @Test
     void rejectsItemFromAnotherRestaurant() {
         service.addRestaurant(new Restaurant(2, "Night Noodles", "3 Station Rd", LocalTime.of(0, 0), LocalTime.MAX));
-        service.addMenuItem(new MenuItem(201, 2, "Ramen", 11.90, true));
+        service.addMenuItem(new MenuItem(201, 2, "Ramen", Money.of("11.90", "USD"), true));
         assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(201L, 1)));
+    }
+
+    @Test
+    void threeTeasAtTenCentsAreThirtyCents() {
+        service = new OrderService();
+        service.addRestaurant(new Restaurant(1, "Plov House", "address", LocalTime.of(8, 0), LocalTime.of(23, 0)));
+        service.addMenuItem(new MenuItem(301, 1, "Sugar Cube", Money.of("0.1", "USD"), true));
+        Order order = service.placeOrder(1, Map.of(301L, 3));
+        assertEquals(order.getTotal(), Money.of("0.3", "USD"));
     }
 
 }

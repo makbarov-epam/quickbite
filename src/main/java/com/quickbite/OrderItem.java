@@ -20,5 +20,5 @@ public final class OrderItem {
     }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
-    public double getLineTotal() { return menuItem.getPrice() * quantity; }
+    public Money getLineTotal() { return menuItem.getPrice().times(quantity); }
 }

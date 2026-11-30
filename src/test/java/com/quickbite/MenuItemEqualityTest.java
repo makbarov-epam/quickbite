@@ -14,19 +14,25 @@ public class MenuItemEqualityTest {
 
     @Test
     void reimportedMenuItemCountsOnce() {
-        MenuItem monday = new MenuItem(101, 1, "Plov", 8.50, true);
-        MenuItem tuesday = new MenuItem(101, 1, "Plov", 8.50, true); // same item, re-imported
+        MenuItem monday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true);
+        MenuItem tuesday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true);
         Map<MenuItem, Integer> popularity = new HashMap<>();
         popularity.merge(monday, 1, Integer::sum);
         popularity.merge(tuesday, 1, Integer::sum);
         assertEquals(1, popularity.size(), "Plov should appear once");
     }
 
-
     @Test
     void favouritesStillContainItemAfterReimport() {
         Set<MenuItem> favourites = new HashSet<>();
-        favourites.add(new MenuItem(101, 1, "Plov", 8.50, true));
-        assertTrue(favourites.contains(new MenuItem(101, 1, "PlovV2", 9.90, true)));
+        favourites.add(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true));
+        assertTrue(favourites.contains(new MenuItem(101, 1, "PlovV2", Money.of("9.90", "USD"), true)));
+    }
+
+    @Test
+    void receiptInCentsIsNotOffByOne() {
+        Money total = Money.of("1.15", "USD"); // e.g. a promo-adjusted total
+        double cents = Double.parseDouble(total.times(100).amount().toString()); // what a naive receipt printer does
+        assertEquals(115, cents);
     }
 }
