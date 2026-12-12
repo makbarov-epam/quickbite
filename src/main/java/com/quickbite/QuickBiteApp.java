@@ -1,6 +1,8 @@
 package com.quickbite;
 
+import java.time.Clock;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Map;
 
 public final class QuickBiteApp {
@@ -8,6 +10,7 @@ public final class QuickBiteApp {
     }
 
     public static void main(String[] args) {
+
         OrderService service = new OrderService();
         Restaurant plovHouse = new Restaurant(1, "Plov House", "12 Market St", LocalTime.of(0, 0), LocalTime.MAX);
         service.addRestaurant(plovHouse);
@@ -18,15 +21,16 @@ public final class QuickBiteApp {
         Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
 
         System.out.println("Placed: " + order);
-        service.updateStatus(order.getId(), OrderStatus.ACCEPTED);
-        service.updateStatus(order.getId(), OrderStatus.PREPARING);
+        service.accept(order.getId());
+        service.startPreparing(order.getId());
 
         System.out.println("Updated: " + service.findOrder(order.getId()));
+
         for (OrderItem item : order.getItems()) {
             System.out.printf(" %d x %-10s %s %n",
-                    item.getQuantity(),
-                    item.getMenuItem().getName(),
-                    item.getLineTotal());
+                    item.quantity(),
+                    item.name(),
+                    item.lineTotal());
         }
     }
 }

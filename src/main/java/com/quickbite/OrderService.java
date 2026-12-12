@@ -1,81 +1,98 @@
 package com.quickbite;
 
+import com.quickbite.dao.InMemoryRepository;
+import com.quickbite.exceptions.InvalidOrderException;
+import com.quickbite.exceptions.ItemUnavailableException;
+import com.quickbite.exceptions.NotFoundException;
+import com.quickbite.exceptions.RestaurantClosedException;
+
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class OrderService {
 
+    private final InMemoryRepository<Restaurant, Long> restaurants = new InMemoryRepository<>();
+    private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
+    private final InMemoryRepository<Order, Long> orders = new InMemoryRepository<>();
 
-    private final List<Restaurant> restaurants = new ArrayList<>();
-    private final List<MenuItem> menuItems = new ArrayList<>();
-    private final List<Order> orders = new ArrayList<>();
     private long nextOrderId = 1;
 
-
     public void addRestaurant(Restaurant restaurant) {
-        restaurants.add(restaurant);
+        restaurants.save(restaurant);
     }
 
     public void addMenuItem(MenuItem menuItem) {
-        menuItems.add(menuItem);
+        menuItems.save(menuItem);
     }
 
-    public Restaurant findRestaurant(long id) {
-        for (Restaurant r : restaurants) {
-            if (r.getId() == id) {
-                return r;
-            }
-        }
-        return null;
+    public Restaurant findRestaurant(long restaurantId) {
+        return restaurants.findById(restaurantId).orElseThrow( () -> new NotFoundException("Restaurant", restaurantId));
+    }
+    public MenuItem findMenuItem(long menuId) {
+        return menuItems.findById(menuId).orElseThrow( () -> new NotFoundException("MenuItem", menuId));
+    }
+    public Order findOrder(long orderId) {
+        return orders.findById(orderId).orElseThrow( () -> new NotFoundException("Order", orderId));
     }
 
-    public MenuItem findMenuItem(long id) {
-        for (MenuItem m : menuItems) {
-            if (m.getId() == id) {
-                return m;
-            }
-        }
-        return null;
+    public List<Order> getOrders() {
+        return orders.findAll();
     }
-    public Order findOrder(long id) {
-        for (Order o : orders) {
-            if (o.getId() == id) {
-                return o;
-            }
-        }
-        return null;
+    public void removeOrder(Long orderId) {
+        orders.remove(orderId);
     }
-
-    public List<Order> getOrders() { return orders; }
 
     public Order placeOrder(long restaurantId, Map<Long, Integer> quantitiesByMenuItemId) {
         Restaurant restaurant = findRestaurant(restaurantId);
-        if (restaurant == null) {
-            throw new RuntimeException("Restaurant not found: " + restaurantId);
-        }
+
         if (!restaurant.isOpenAt(LocalTime.now())) {
-             throw new RuntimeException("Restaurant is closed");
+             throw new RestaurantClosedException(restaurant.getName());
         }
-        Order order = new Order(nextOrderId++, restaurantId, LocalDateTime.now());
+
+        List<OrderItem> orderItems = new ArrayList<>();
         for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
             MenuItem item = findMenuItem(entry.getKey());
             if(item == null) {
-                throw new RuntimeException("Menu item not found: " + entry.getKey());
+                throw new NotFoundException("MenuItem", entry.getKey());
             }
             if(item.getRestaurantId() != restaurantId) {
-                throw new RuntimeException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
+                throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
             }
             if(!item.isAvailable()) {
-                throw new RuntimeException("Menu item not available: " + item.getName());
+                throw new ItemUnavailableException(item.getId(), item.getName());
             }
-            order.getItems().add(new OrderItem(item, entry.getValue()));
+            OrderItem orderItem = OrderItem.of(item, entry.getValue());
+            orderItems.add(orderItem);
         }
-        orders.add(order);
+        Order order = new Order(nextOrderId++, restaurantId, orderItems, LocalDateTime.now());
+        orders.save(order);
+
         return order;
     }
 
-    public void updateStatus(long orderId, OrderStatus newStatus) { findOrder(orderId).setStatus(newStatus); }
+    public void accept(long orderId) {
+        Order order = findOrder(orderId);
+        order.accept();
+    }
+
+    public void startPreparing(long orderId) {
+        Order order = findOrder(orderId);
+        order.startPreparing();
+    }
+
+    public void pickUp(long orderId) {
+        Order order = findOrder(orderId);
+        order.pickUp();
+    }
+
+    public void deliver(long orderId) {
+        Order order = findOrder(orderId);
+        order.deliver();
+    }
+
+    public void cancel(long orderId) {
+        Order order = findOrder(orderId);
+        order.cancel();
+    }
 }

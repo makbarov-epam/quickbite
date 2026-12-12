@@ -1,6 +1,8 @@
 package com.quickbite;
 
-public final class MenuItem {
+import com.quickbite.model.Identifiable;
+
+public final class MenuItem implements Identifiable<Long> {
     private final long id;
     private final long restaurantId;
     private String name;
@@ -15,7 +17,7 @@ public final class MenuItem {
         this.available = available;
     }
 
-    public long getId() { return id; }
+    public Long getId() { return id; }
     public long getRestaurantId() { return restaurantId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

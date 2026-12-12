@@ -6,8 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalTime;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public final class OrderServiceTest {
     private OrderService service;
@@ -44,6 +43,24 @@ public final class OrderServiceTest {
     }
 
     @Test
+    void advancesOrderThroughServiceActions() {
+        Order order = service.placeOrder(1, Map.of(101L, 1));
+
+        service.accept(order.getId());
+        assertEquals(OrderStatus.ACCEPTED, order.getStatus());
+        service.startPreparing(order.getId());
+        assertEquals(OrderStatus.PREPARING, order.getStatus());
+        service.pickUp(order.getId());
+        assertEquals(OrderStatus.PICKED_UP, order.getStatus());
+        service.deliver(order.getId());
+        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+
+        Order cancelledOrder = service.placeOrder(1, Map.of(101L, 1));
+        service.cancel(cancelledOrder.getId());
+        assertEquals(OrderStatus.CANCELLED, cancelledOrder.getStatus());
+    }
+
+    @Test
     void threeTeasAtTenCentsAreThirtyCents() {
         service = new OrderService();
         service.addRestaurant(new Restaurant(1, "Plov House", "address", LocalTime.of(8, 0), LocalTime.of(23, 0)));
@@ -52,4 +69,36 @@ public final class OrderServiceTest {
         assertEquals(order.getTotal(), Money.of("0.3", "USD"));
     }
 
+    @Test
+    void callerCanTellSoldOutFromClosed() {
+        RuntimeException e = assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(103L, 1)));
+        assertEquals("ItemUnavailableException", e.getClass().getSimpleName());
+    }
+    @Test
+    void lookupStaysFastWithManyOrders() {
+        // Plov House + Plov ...
+        for (int i = 0; i < 200_000; i++) {
+            service.placeOrder(1, Map.of(101L, 1));
+        }
+        long start = System.nanoTime();
+        for (long id = 1; id <= 10_000; id++) {
+            service.findOrder(id * 20);
+        }
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        assertTrue(millis < 500, "10k lookups took " + millis + " ms");
+    }
+
+    @Test
+    void cancellingWhileIteratingIsSafe() { // 5 orders placed ...
+        Order order = service.placeOrder(1, Map.of(101L, 1));
+
+        assertDoesNotThrow(() -> {
+            for (Order o : service.getOrders()) {
+                System.out.println("id:" + o.getId());
+                if (o.getId() % 2 == 1) {
+                    service.removeOrder(o.getId());
+                }
+            }
+        });
+    }
 }

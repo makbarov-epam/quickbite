@@ -2,23 +2,19 @@ package com.quickbite;
 
 import java.util.Objects;
 
-public final class OrderItem {
-    private final MenuItem menuItem;
-    private int quantity;
-
-    public OrderItem(MenuItem menuItem, int quantity) {
-        Objects.requireNonNull(menuItem, "menuItem must not be null");
-        if (quantity <= 0) {
-            throw new IllegalArgumentException("quantity must be positive");
+public record OrderItem(long menuItemId, String name, Money unitPrice, int quantity) {
+    public OrderItem {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(unitPrice, "unitPrice");
+        if(quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive: " + quantity);
         }
-        this.menuItem = menuItem;
-        this.quantity = quantity;
     }
 
-    public MenuItem getMenuItem() {
-        return menuItem;
+    public static OrderItem of(MenuItem item,  int quantity) {
+        return new OrderItem(item.getId(), item.getName(), item.getPrice(), quantity);
     }
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
-    public Money getLineTotal() { return menuItem.getPrice().times(quantity); }
+    public Money lineTotal() {
+        return unitPrice.times(quantity);
+    }
 }

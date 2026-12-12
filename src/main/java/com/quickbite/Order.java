@@ -1,39 +1,39 @@
 package com.quickbite;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Currency;
-import java.util.List;
-import java.util.Locale;
+import com.quickbite.exceptions.IllegalOrderTransitionException;
+import com.quickbite.model.Identifiable;
 
-public final class Order {
+import java.time.LocalDateTime;
+import java.util.List;
+
+public final class Order implements Identifiable<Long> {
     private final long id;
     private final long restaurantId;
-    private final List<OrderItem> items = new ArrayList<>();
+    private final List<OrderItem> items;
     private OrderStatus status = OrderStatus.PLACED;
     private final LocalDateTime placedAt;
 
-    public Order(long id, long restaurantId, LocalDateTime placedAt) {
+    public Order(long id, long restaurantId, List<OrderItem> items, LocalDateTime placedAt) {
+        if(items.isEmpty()) {
+            throw new IllegalArgumentException("An order needs at least one item");
+        }
         this.id = id;
         this.restaurantId = restaurantId;
+        this.items = List.copyOf(items);
         this.placedAt = placedAt;
     }
 
-    public long getId() { return id; }
+    public Long getId() { return id; }
     public long getRestaurantId() { return restaurantId; }
     public LocalDateTime getPlacedAt() { return placedAt; }
 
     public List<OrderItem> getItems() { return items; }
     public OrderStatus getStatus() { return status; }
 
-    public void setStatus(OrderStatus status) { this.status = status; }
+    public void setStatus(OrderStatus status) { transitionTo(status); }
 
     public Money getTotal() {
-        Money total = Money.of("0", "USD");
-        for (OrderItem item : items) {
-            total = total.plus(item.getLineTotal());
-        }
-        return total;
+        return items.stream().map(OrderItem::lineTotal).reduce(Money::plus).orElseThrow();
     }
 
     @Override
@@ -53,4 +53,16 @@ public final class Order {
         return Long.hashCode(id);
     }
 
+    public void accept() { transitionTo(OrderStatus.ACCEPTED); }
+    public void startPreparing() { transitionTo(OrderStatus.PREPARING); }
+    public void pickUp() { transitionTo(OrderStatus.PICKED_UP); }
+    public void deliver() { transitionTo(OrderStatus.DELIVERED); }
+    public void cancel() { transitionTo(OrderStatus.CANCELLED); }
+
+    private void transitionTo(OrderStatus next) {
+        if(!status.canTransitionTo(next)) {
+            throw new IllegalOrderTransitionException(id, status, next);
+        }
+        status = next;
+    }
 }

@@ -1,9 +1,11 @@
 package com.quickbite;
 
+import com.quickbite.model.Identifiable;
+
 import java.time.LocalTime;
 
-public final class Restaurant {
-    private final long id;
+public final class Restaurant implements Identifiable<Long> {
+    private final Long id;
     private String name;
     private String address;
     private LocalTime opensAt;
@@ -17,14 +19,21 @@ public final class Restaurant {
         this.closesAt = closesAt;
     }
 
-    public boolean isOpenAt(LocalTime time) { return !time.isBefore(opensAt) && time.isBefore(closesAt); }
-    public long getId() { return id; } public String getName() { return name; }
+    public boolean isOpenAt(LocalTime time) {
+        return !time.isBefore(opensAt)
+                && time.isBefore(closesAt);
+    }
+    public Long getId() { return id; }
+    public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
     public LocalTime getOpensAt() { return opensAt; }
     public LocalTime getClosesAt() { return closesAt; }
-    public void setOpeningHours(LocalTime opensAt, LocalTime closesAt) { this.opensAt = opensAt; this.closesAt = closesAt; }
+    public void setOpeningHours(LocalTime opensAt, LocalTime closesAt) {
+        this.opensAt = opensAt;
+        this.closesAt = closesAt;
+    }
     @Override public String toString() { return "Restaurant{id=" + id + ", name='" + name + "'}"; }
 
     @Override
