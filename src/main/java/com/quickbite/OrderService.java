@@ -6,8 +6,7 @@ import com.quickbite.exceptions.ItemUnavailableException;
 import com.quickbite.exceptions.NotFoundException;
 import com.quickbite.exceptions.RestaurantClosedException;
 
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.Clock;
 import java.util.*;
 
 public final class OrderService {
@@ -17,6 +16,12 @@ public final class OrderService {
     private final InMemoryRepository<Order, Long> orders = new InMemoryRepository<>();
 
     private long nextOrderId = 1;
+
+    private final Clock clock;
+
+    public OrderService(Clock clock) {
+        this.clock = clock;
+    }
 
     public void addRestaurant(Restaurant restaurant) {
         restaurants.save(restaurant);
@@ -46,7 +51,7 @@ public final class OrderService {
     public Order placeOrder(long restaurantId, Map<Long, Integer> quantitiesByMenuItemId) {
         Restaurant restaurant = findRestaurant(restaurantId);
 
-        if (!restaurant.isOpenAt(LocalTime.now())) {
+        if (!restaurant.isOpenAt(clock.instant())) {
              throw new RestaurantClosedException(restaurant.getName());
         }
 
@@ -65,7 +70,7 @@ public final class OrderService {
             OrderItem orderItem = OrderItem.of(item, entry.getValue());
             orderItems.add(orderItem);
         }
-        Order order = new Order(nextOrderId++, restaurantId, orderItems, LocalDateTime.now());
+        Order order = new Order(nextOrderId++, restaurantId, orderItems, clock.instant());
         orders.save(order);
 
         return order;

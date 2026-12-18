@@ -1,0 +1,36 @@
+package com.quickbite;
+
+import com.quickbite.exceptions.RestaurantClosedException;
+import org.junit.jupiter.api.Test;
+
+import java.time.*;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class OpeningHoursTest {
+    @Test
+    void restaurantAnswersInItsOwnZone() {
+        OpeningHours lunch = new OpeningHours(LocalTime.of(11, 0), LocalTime.of(15, 0));
+        Restaurant berlin = new Restaurant(1L, "Plov House", "12 Market St", ZoneId.of("Europe/Berlin"), lunch);
+        assertTrue(berlin.isOpenAt(Instant.parse("2026-11-09T10:30:00Z"))); // 11:30 CET
+        assertTrue(berlin.isOpenAt(Instant.parse("2026-07-09T10:30:00Z"))); // 12:30 CEST
+        assertFalse(berlin.isOpenAt(Instant.parse("2026-11-09T14:30:00Z"))); // 15:30 CET
+    }
+    @Test
+    void orderPlacementUsesTheInjectedClock() {
+        OrderService atNoon = serviceAt("2026-11-09T11:00:00Z");
+        OrderService atNight = serviceAt("2026-11-09T22:00:00Z");
+
+        assertDoesNotThrow(() -> atNoon.placeOrder(1, Map.of(101L, 1)));
+        assertThrows(RestaurantClosedException.class, () -> atNight.placeOrder(1, Map.of(101L, 1)));
+    }
+
+    private static OrderService serviceAt(String instant) {
+        OrderService service = new OrderService(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+        OpeningHours hours = new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
+        service.addRestaurant(new Restaurant(1L, "Plov House", "12 Market St", ZoneOffset.UTC, hours));
+        service.addMenuItem(new MenuItem(101L, 1L, "Plov", Money.of("8.50", "USD"), true));
+        return service;
+    }
+}

@@ -11,8 +11,8 @@ public final class QuickBiteApp {
 
     public static void main(String[] args) {
 
-        OrderService service = new OrderService();
-        Restaurant plovHouse = new Restaurant(1, "Plov House", "12 Market St", LocalTime.of(0, 0), LocalTime.MAX);
+        OrderService service = new OrderService(Clock.systemUTC());
+        Restaurant plovHouse = new Restaurant(1, "Plov House", "12 Market St",  ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0)));
         service.addRestaurant(plovHouse);
         service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("9.90", "USD"), true));
 

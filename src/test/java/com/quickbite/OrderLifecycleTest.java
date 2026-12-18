@@ -3,7 +3,7 @@ package com.quickbite;
 import com.quickbite.exceptions.IllegalOrderTransitionException;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,8 +15,7 @@ public class OrderLifecycleTest {
         Order order = new Order(
                 1,
                 1,
-                List.of(new OrderItem(1, "Item", Money.of("1.00", "USD"), 1)),
-                LocalDateTime.now());
+                List.of(new OrderItem(1, "Item", Money.of("1.00", "USD"), 1)), Instant.now());
         order.accept();
         order.startPreparing();
         order.pickUp();

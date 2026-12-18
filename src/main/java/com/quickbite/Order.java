@@ -3,7 +3,7 @@ package com.quickbite;
 import com.quickbite.exceptions.IllegalOrderTransitionException;
 import com.quickbite.model.Identifiable;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 public final class Order implements Identifiable<Long> {
@@ -11,21 +11,21 @@ public final class Order implements Identifiable<Long> {
     private final long restaurantId;
     private final List<OrderItem> items;
     private OrderStatus status = OrderStatus.PLACED;
-    private final LocalDateTime placedAt;
+    private final Instant placedAt;
 
-    public Order(long id, long restaurantId, List<OrderItem> items, LocalDateTime placedAt) {
+    public Order(long id, long restaurantId, List<OrderItem> items, Instant instant) {
         if(items.isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one item");
         }
         this.id = id;
         this.restaurantId = restaurantId;
         this.items = List.copyOf(items);
-        this.placedAt = placedAt;
+        this.placedAt = instant;
     }
 
     public Long getId() { return id; }
     public long getRestaurantId() { return restaurantId; }
-    public LocalDateTime getPlacedAt() { return placedAt; }
+    public Instant getPlacedAt() { return placedAt; }
 
     public List<OrderItem> getItems() { return items; }
     public OrderStatus getStatus() { return status; }
