@@ -34,6 +34,9 @@ public final class Restaurant implements Identifiable<Long> {
     public void setOpeningHours(LocalTime opensAt, LocalTime closesAt) {
         this.hours = new OpeningHours(opensAt, closesAt);
     }
+    public ZoneId getZone() {
+        return zone;
+    }
 
 
 

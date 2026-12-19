@@ -42,7 +42,7 @@ public final class OrderService {
     }
 
     public List<Order> getOrders() {
-        return orders.findAll();
+            return orders.findAll();
     }
     public void removeOrder(Long orderId) {
         orders.remove(orderId);

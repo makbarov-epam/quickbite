@@ -1,11 +1,10 @@
 package com.quickbite;
 
-import java.time.Clock;
-import java.time.LocalTime;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.Map;
 
 public final class QuickBiteApp {
+
     private QuickBiteApp() {
     }
 
@@ -21,6 +20,7 @@ public final class QuickBiteApp {
         Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
 
         System.out.println("Placed: " + order);
+
         service.accept(order.getId());
         service.startPreparing(order.getId());
 
@@ -32,5 +32,11 @@ public final class QuickBiteApp {
                     item.name(),
                     item.lineTotal());
         }
+
+        SalesReport salesReport = new SalesReport(service);
+        Map<Long, Money> report = salesReport.revenueByRestaurant(LocalDate.of(2026, 12, 19));
+
+        System.out.println(report);
+
     }
 }

@@ -38,7 +38,7 @@ public final class Order implements Identifiable<Long> {
 
     @Override
     public String toString() {
-        return "Order{id=" + id + ", status=" + status + ", total=" + getTotal() + "}";
+        return "Order{id=" + id + ", status=" + status + ", total=" + getTotal() + ", placedAt=" + getPlacedAt() + "}";
     }
 
     @Override
