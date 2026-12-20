@@ -2,11 +2,16 @@ package com.quickbite.dao;
 
 import com.quickbite.model.Identifiable;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class InMemoryRepository<T extends Identifiable<ID>, ID> {
-    private final Map<ID, T> store = new LinkedHashMap<>();
+    private final Map<ID, T> store = new ConcurrentHashMap<>();
 
     public T save(T entity) {
         Objects.requireNonNull(entity.getId(), "entity id");

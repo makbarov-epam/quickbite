@@ -19,7 +19,7 @@ public final class OrderServiceTest {
         service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
         service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20));
         service.addMenuItem(new MenuItem(102, 1, "Green tea", Money.of("2.20", "USD"), -1));
-        service.addMenuItem(new MenuItem(103, 1, "Samsa", Money.of("1.90", "USD"), -1));
+        service.addMenuItem(new MenuItem(103, 1, "Samsa", Money.of("1.90", "USD"), 0));
     }
 
     @Test
@@ -78,7 +78,7 @@ public final class OrderServiceTest {
     }
     @Test
     void lookupStaysFastWithManyOrders() {
-        // Plov House + Plov ...
+        service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), -1));
         for (int i = 0; i < 200_000; i++) {
             service.placeOrder(1, Map.of(101L, 1));
         }

@@ -25,6 +25,7 @@ public final class MenuItem implements Identifiable<Long> {
     public Long getId() { return id; }
     public long getRestaurantId() { return restaurantId; }
     public String getName() { return name; }
+    public int getPortionsLeft() { return portionsLeft.get(); }
     public void setName(String name) { this.name = name; }
     public Money getPrice() { return price; }
     public void setPrice(Money price) { this.price = price; }

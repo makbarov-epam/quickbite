@@ -1,19 +1,18 @@
 package com.quickbite;
 
-import com.quickbite.dao.InMemoryRepository;
+import com.quickbite.dao.CatalogDAO;
+import com.quickbite.dao.OrdersDAO;
+import com.quickbite.dao.RestaurantDAO;
 import com.quickbite.exceptions.*;
 
 import java.time.Clock;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
 
 public final class OrderService {
 
-    private final InMemoryRepository<Restaurant, Long> restaurants = new InMemoryRepository<>();
-    private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
-    private final InMemoryRepository<Order, Long> orders = new InMemoryRepository<>();
-
-    private AtomicLong nextOrderId = new AtomicLong(1);
+    private final RestaurantDAO restaurants = new RestaurantDAO();
+    private final CatalogDAO catalog = new CatalogDAO();
+    private final OrdersDAO orders = new OrdersDAO();
 
     private final Clock clock;
 
@@ -22,25 +21,25 @@ public final class OrderService {
     }
 
     public void addRestaurant(Restaurant restaurant) {
-        restaurants.save(restaurant);
+        restaurants.addRestaurant(restaurant);
     }
 
     public void addMenuItem(MenuItem menuItem) {
-        menuItems.save(menuItem);
+        catalog.addMenuItem(menuItem);
     }
 
     public Restaurant findRestaurant(long restaurantId) {
-        return restaurants.findById(restaurantId).orElseThrow( () -> new NotFoundException("Restaurant", restaurantId));
+        return restaurants.find(restaurantId);
     }
     public MenuItem findMenuItem(long menuId) {
-        return menuItems.findById(menuId).orElseThrow( () -> new NotFoundException("MenuItem", menuId));
+        return catalog.menuItem(menuId);
     }
     public Order findOrder(long orderId) {
-        return orders.findById(orderId).orElseThrow( () -> new NotFoundException("Order", orderId));
+        return orders.find(orderId);
     }
 
     public List<Order> getOrders() {
-            return orders.findAll();
+        return orders.findAll();
     }
     public void removeOrder(Long orderId) {
         orders.remove(orderId);
@@ -57,9 +56,6 @@ public final class OrderService {
         try {
             for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
                 MenuItem item = findMenuItem(entry.getKey());
-                if (item == null) {
-                    throw new NotFoundException("MenuItem", entry.getKey());
-                }
                 if (item.getRestaurantId() != restaurantId) {
                     throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
                 }
@@ -71,12 +67,7 @@ public final class OrderService {
                 OrderItem orderItem = OrderItem.of(item, entry.getValue());
                 orderItems.add(orderItem);
             }
-            return orders.save(
-                    new Order(nextOrderId.getAndIncrement(),
-                            restaurantId,
-                            orderItems,
-                            clock.instant())
-            );
+            return orders.create(restaurantId, orderItems, clock.instant());
         }
         catch (QuickBiteException exception) {
             reserved.forEach(MenuItem::release);

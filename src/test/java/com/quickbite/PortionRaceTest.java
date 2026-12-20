@@ -19,18 +19,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PortionRaceTest {
 
-    private OrderService service;
+private OrderService service;
 
-    @BeforeEach
-    void setUp() {
-        service = new OrderService(Clock.systemDefaultZone());
-        service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
+@BeforeEach
+void setUp() {
+    service = new OrderService(Clock.systemDefaultZone());
+    service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
         service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20));
     }
 
     @RepeatedTest(20)
     void neverSellsMoreThanTheDailyPortions() throws Exception {
-        // catalog with Friday plov (110), 20 portions; one OrderService
         int customers = 200;
         AtomicInteger succeeded = new AtomicInteger();
         AtomicInteger soldOut = new AtomicInteger();
@@ -57,8 +56,8 @@ public class PortionRaceTest {
         assertTrue(pool.awaitTermination(10, TimeUnit.SECONDS));
         assertEquals(20, succeeded.get(), "orders accepted");
         assertEquals(customers - 20, soldOut.get(), "orders rejected as sold out");
-//        assertEquals(0, catalog.menuItem(110L).getPortionsLeft(), "portions left");
-//        assertEquals(20, orders.count(), "orders stored (ids never collided)");
+        assertEquals(0, service.findMenuItem(101L).getPortionsLeft(), "portions left");
+        assertEquals(20, service.getOrders().size(), "orders stored (ids never collided)");
 
     }
 }
