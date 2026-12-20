@@ -30,7 +30,7 @@ public class OpeningHoursTest {
         OrderService service = new OrderService(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
         OpeningHours hours = new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
         service.addRestaurant(new Restaurant(1L, "Plov House", "12 Market St", ZoneOffset.UTC, hours));
-        service.addMenuItem(new MenuItem(101L, 1L, "Plov", Money.of("8.50", "USD"), true));
+        service.addMenuItem(new MenuItem(101L, 1L, "Plov", Money.of("8.50", "USD"), 20));
         return service;
     }
 }

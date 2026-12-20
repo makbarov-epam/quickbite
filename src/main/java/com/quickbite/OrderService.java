@@ -1,13 +1,11 @@
 package com.quickbite;
 
 import com.quickbite.dao.InMemoryRepository;
-import com.quickbite.exceptions.InvalidOrderException;
-import com.quickbite.exceptions.ItemUnavailableException;
-import com.quickbite.exceptions.NotFoundException;
-import com.quickbite.exceptions.RestaurantClosedException;
+import com.quickbite.exceptions.*;
 
 import java.time.Clock;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 public final class OrderService {
 
@@ -15,7 +13,7 @@ public final class OrderService {
     private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
     private final InMemoryRepository<Order, Long> orders = new InMemoryRepository<>();
 
-    private long nextOrderId = 1;
+    private AtomicLong nextOrderId = new AtomicLong(1);
 
     private final Clock clock;
 
@@ -54,26 +52,38 @@ public final class OrderService {
         if (!restaurant.isOpenAt(clock.instant())) {
              throw new RestaurantClosedException(restaurant.getName());
         }
-
+        Map<MenuItem, Integer> reserved = new LinkedHashMap<>();
         List<OrderItem> orderItems = new ArrayList<>();
-        for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
-            MenuItem item = findMenuItem(entry.getKey());
-            if(item == null) {
-                throw new NotFoundException("MenuItem", entry.getKey());
-            }
-            if(item.getRestaurantId() != restaurantId) {
-                throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
-            }
-            if(!item.isAvailable()) {
-                throw new ItemUnavailableException(item.getId(), item.getName());
-            }
-            OrderItem orderItem = OrderItem.of(item, entry.getValue());
-            orderItems.add(orderItem);
-        }
-        Order order = new Order(nextOrderId++, restaurantId, orderItems, clock.instant());
-        orders.save(order);
+        try {
+            for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
+                MenuItem item = findMenuItem(entry.getKey());
+                if (item == null) {
+                    throw new NotFoundException("MenuItem", entry.getKey());
+                }
+                if (item.getRestaurantId() != restaurantId) {
+                    throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
+                }
+                if (!item.isAvailable() || !item.tryReserve(entry.getValue())) {
+                    throw new ItemUnavailableException(item.getId(), item.getName());
+                }
+                reserved.put(item, entry.getValue());
 
-        return order;
+                OrderItem orderItem = OrderItem.of(item, entry.getValue());
+                orderItems.add(orderItem);
+            }
+            return orders.save(
+                    new Order(nextOrderId.getAndIncrement(),
+                            restaurantId,
+                            orderItems,
+                            clock.instant())
+            );
+        }
+        catch (QuickBiteException exception) {
+            reserved.forEach(MenuItem::release);
+            throw exception;
+        }
+
+
     }
 
     public void accept(long orderId) {

@@ -2,19 +2,24 @@ package com.quickbite;
 
 import com.quickbite.model.Identifiable;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
+
 public final class MenuItem implements Identifiable<Long> {
     private final long id;
     private final long restaurantId;
     private String name;
     private Money price;
-    private boolean available;
+    private final AtomicInteger portionsLeft;
 
-    public MenuItem(long id, long restaurantId, String name, Money price, boolean available) {
+    private final static int UNLIMITED = -1;
+
+    public MenuItem(long id, long restaurantId, String name, Money price, int portionsLeft) {
         this.id = id;
         this.restaurantId = restaurantId;
         this.name = name;
         this.price = price;
-        this.available = available;
+        this.portionsLeft = new AtomicInteger(portionsLeft);
     }
 
     public Long getId() { return id; }
@@ -23,8 +28,27 @@ public final class MenuItem implements Identifiable<Long> {
     public void setName(String name) { this.name = name; }
     public Money getPrice() { return price; }
     public void setPrice(Money price) { this.price = price; }
-    public boolean isAvailable() { return available; }
-    public void setAvailable(boolean available) { this.available = available; }
+    public boolean isAvailable() {
+        int current = portionsLeft.get();
+        return current == UNLIMITED || (current > 0);
+    }
+
+    public boolean tryReserve(int quantity) {
+        if (quantity <= 0) { throw new IllegalArgumentException("quantity must be positive: " + quantity); }
+        while (true) {
+            int current = portionsLeft.get();
+            if (current == UNLIMITED) { return true; }
+            if (current < quantity) { return false; }
+            if (portionsLeft.compareAndSet(current, current - quantity)) {
+                return true;
+            }
+        }
+    }
+    public void release(int quantity) {
+        portionsLeft.getAndUpdate(current -> current == UNLIMITED ? current : current + quantity);
+    }
+
+
     @Override public String toString() { return "MenuItem{id=" + id + ", name='" + name + "', price=" + price + "}"; }
 
     public boolean equals(Object o) {

@@ -14,8 +14,8 @@ public class MenuItemEqualityTest {
 
     @Test
     void reimportedMenuItemCountsOnce() {
-        MenuItem monday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true);
-        MenuItem tuesday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true);
+        MenuItem monday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20);
+        MenuItem tuesday = new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20);
         Map<MenuItem, Integer> popularity = new HashMap<>();
         popularity.merge(monday, 1, Integer::sum);
         popularity.merge(tuesday, 1, Integer::sum);
@@ -25,8 +25,8 @@ public class MenuItemEqualityTest {
     @Test
     void favouritesStillContainItemAfterReimport() {
         Set<MenuItem> favourites = new HashSet<>();
-        favourites.add(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), true));
-        assertTrue(favourites.contains(new MenuItem(101, 1, "PlovV2", Money.of("9.90", "USD"), true)));
+        favourites.add(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20));
+        assertTrue(favourites.contains(new MenuItem(101, 1, "PlovV2", Money.of("9.90", "USD"), 20)));
     }
 
     @Test
