@@ -1,5 +1,6 @@
 package com.quickbite;
 
+import com.quickbite.dao.OrdersDAO;
 import com.quickbite.exceptions.RestaurantClosedException;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,7 @@ public class OpeningHoursTest {
     @Test
     void restaurantAnswersInItsOwnZone() {
         OpeningHours lunch = new OpeningHours(LocalTime.of(11, 0), LocalTime.of(15, 0));
-        Restaurant berlin = new Restaurant(1L, "Plov House", "12 Market St", ZoneId.of("Europe/Berlin"), lunch);
+        Restaurant berlin = new Restaurant(1L, "Plov House", "12 Market St", TestFixtures.BERLIN, lunch);
         assertTrue(berlin.isOpenAt(Instant.parse("2026-11-09T10:30:00Z"))); // 11:30 CET
         assertTrue(berlin.isOpenAt(Instant.parse("2026-07-09T10:30:00Z"))); // 12:30 CEST
         assertFalse(berlin.isOpenAt(Instant.parse("2026-11-09T14:30:00Z"))); // 15:30 CET
@@ -22,15 +23,16 @@ public class OpeningHoursTest {
         OrderService atNoon = serviceAt("2026-11-09T11:00:00Z");
         OrderService atNight = serviceAt("2026-11-09T22:00:00Z");
 
-        assertDoesNotThrow(() -> atNoon.placeOrder(1, Map.of(101L, 1)));
-        assertThrows(RestaurantClosedException.class, () -> atNight.placeOrder(1, Map.of(101L, 1)));
+        assertDoesNotThrow(() -> atNoon.placeOrder(2, Map.of(201L, 1)));
+        assertThrows(RestaurantClosedException.class, () -> atNight.placeOrder(2, Map.of(201L, 1)));
     }
 
     private static OrderService serviceAt(String instant) {
-        OrderService service = new OrderService(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC));
+        MenuCatalog catalog = TestFixtures.catalog();
+        OrderService service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock(instant));
         OpeningHours hours = new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
-        service.addRestaurant(new Restaurant(1L, "Plov House", "12 Market St", ZoneOffset.UTC, hours));
-        service.addMenuItem(new MenuItem(101L, 1L, "Plov", Money.of("8.50", "USD"), 20));
+        service.addRestaurant(new Restaurant(2L, "Day Cafe", "2 Central Sq", TestFixtures.BERLIN, hours));
+        service.addMenuItem(new MenuItem(201L, 2L, "Coffee", TestFixtures.eur("3.00"), true));
         return service;
     }
 }

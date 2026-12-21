@@ -1,6 +1,6 @@
 package com.quickbite;
 
-import com.quickbite.dao.CatalogDAO;
+import com.quickbite.dao.MenuItemDAO;
 import com.quickbite.dao.OrdersDAO;
 import com.quickbite.dao.RestaurantDAO;
 import com.quickbite.exceptions.*;
@@ -10,18 +10,20 @@ import java.util.*;
 
 public final class OrderService {
 
-    private final RestaurantDAO restaurants = new RestaurantDAO();
-    private final CatalogDAO catalog = new CatalogDAO();
-    private final OrdersDAO orders = new OrdersDAO();
+
+    private final MenuCatalog catalog;
+    private final OrdersDAO orders;
 
     private final Clock clock;
 
-    public OrderService(Clock clock) {
+    public OrderService(MenuCatalog menuCatalog, OrdersDAO ordersDAO, Clock clock) {
+        this.catalog = menuCatalog;
+        this.orders = ordersDAO;
         this.clock = clock;
     }
 
     public void addRestaurant(Restaurant restaurant) {
-        restaurants.addRestaurant(restaurant);
+        catalog.addRestaurant(restaurant);
     }
 
     public void addMenuItem(MenuItem menuItem) {
@@ -29,11 +31,11 @@ public final class OrderService {
     }
 
     public Restaurant findRestaurant(long restaurantId) {
-        return restaurants.find(restaurantId);
+        return catalog.findRestaurant(restaurantId);
     }
-    public MenuItem findMenuItem(long menuId) {
-        return catalog.menuItem(menuId);
-    }
+//    public MenuItem findMenuItem(long menuId) {
+//        return catalog.menuItem(menuId);
+//    }
     public Order findOrder(long orderId) {
         return orders.find(orderId);
     }
@@ -51,11 +53,12 @@ public final class OrderService {
         if (!restaurant.isOpenAt(clock.instant())) {
              throw new RestaurantClosedException(restaurant.getName());
         }
+
         Map<MenuItem, Integer> reserved = new LinkedHashMap<>();
         List<OrderItem> orderItems = new ArrayList<>();
         try {
             for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
-                MenuItem item = findMenuItem(entry.getKey());
+                MenuItem item = catalog.findMenuItem(entry.getKey());
                 if (item.getRestaurantId() != restaurantId) {
                     throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
                 }

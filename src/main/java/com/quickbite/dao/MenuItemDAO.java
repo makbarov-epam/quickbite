@@ -5,7 +5,7 @@ import com.quickbite.exceptions.NotFoundException;
 
 import java.util.List;
 
-public final class CatalogDAO {
+public final class MenuItemDAO {
     private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
 
     public MenuItem addMenuItem(MenuItem menuItem) {

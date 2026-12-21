@@ -12,7 +12,7 @@ public record OpeningHours(LocalTime opens, LocalTime closes) {
     }
     public boolean contains(LocalTime time) {
         if (opens.equals(closes)) {
-            return false;
+            return opens.equals(LocalTime.MIDNIGHT);
         }
         if (closes.isBefore(opens)) {
             // Overnight shift, e.g. 22:00 -> 06:00

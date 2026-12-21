@@ -18,7 +18,7 @@ public class SalesReport {
     public Map<Long, Money> revenueByRestaurant(LocalDate localDay) {
         return this.orderService.getOrders().stream()
                 .filter(order -> order.getStatus().equals(OrderStatus.DELIVERED))
-                    .filter(order -> localDayOf(order).equals(localDay))
+                .filter(order -> localDayOf(order).equals(localDay))
                 .collect(Collectors.toMap(
                         Order::getRestaurantId,
                         Order::getTotal,

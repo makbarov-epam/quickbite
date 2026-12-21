@@ -1,0 +1,34 @@
+package com.quickbite;
+
+import com.quickbite.dao.MenuItemDAO;
+import com.quickbite.dao.RestaurantDAO;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+
+final class TestFixtures {
+    static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
+
+    private TestFixtures() {
+    }
+
+    static Money eur(String amount) {
+        return Money.of(amount, "EUR");
+    }
+
+    static Clock fixedClock(String isoInstant) {
+        return Clock.fixed(Instant.parse(isoInstant), ZoneOffset.UTC);
+    }
+
+    /** A small world: Plov House (24h) with plov, tea and sold-out samsa. */
+    static MenuCatalog catalog() {
+        MenuCatalog catalog = new MenuCatalog(new RestaurantDAO(), new MenuItemDAO());
+        catalog.addRestaurant(new Restaurant(1L, "Plov House", "12 Market St", BERLIN, OpeningHours.ALL_DAY));
+        catalog.addMenuItem(new MenuItem(101L, 1, "Plov", eur("8.50"), true));
+        catalog.addMenuItem(new MenuItem(102L, 1, "Green tea", eur("2.20"), true));
+        catalog.addMenuItem(new MenuItem(103L, 1, "Samsa", eur("1.90"), false));
+        return catalog;
+    }
+}

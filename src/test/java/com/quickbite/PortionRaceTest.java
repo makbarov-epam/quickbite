@@ -1,12 +1,10 @@
 package com.quickbite;
 
+import com.quickbite.dao.OrdersDAO;
 import com.quickbite.exceptions.ItemUnavailableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 
-import java.time.Clock;
-import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -19,13 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PortionRaceTest {
 
-private OrderService service;
+    private OrderService service;
+    private MenuItem plov;
 
-@BeforeEach
-void setUp() {
-    service = new OrderService(Clock.systemDefaultZone());
-    service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
-        service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20));
+    @BeforeEach
+    void setUp() {
+        MenuCatalog catalog = TestFixtures.catalog();
+        service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock("2026-12-20T12:00:00Z"));
+        plov = new MenuItem(101L, 1, "Plov", TestFixtures.eur("8.50"), true, 20);
+        catalog.addMenuItem(plov);
     }
 
     @RepeatedTest(20)
@@ -56,7 +56,7 @@ void setUp() {
         assertTrue(pool.awaitTermination(10, TimeUnit.SECONDS));
         assertEquals(20, succeeded.get(), "orders accepted");
         assertEquals(customers - 20, soldOut.get(), "orders rejected as sold out");
-        assertEquals(0, service.findMenuItem(101L).getPortionsLeft(), "portions left");
+        assertEquals(0, plov.getPortionsLeft(), "portions left");
         assertEquals(20, service.getOrders().size(), "orders stored (ids never collided)");
 
     }

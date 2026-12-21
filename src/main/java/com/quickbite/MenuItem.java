@@ -10,15 +10,25 @@ public final class MenuItem implements Identifiable<Long> {
     private final long restaurantId;
     private String name;
     private Money price;
+    private final boolean available;
     private final AtomicInteger portionsLeft;
 
     private final static int UNLIMITED = -1;
 
     public MenuItem(long id, long restaurantId, String name, Money price, int portionsLeft) {
+        this(id, restaurantId, name, price, true, portionsLeft);
+    }
+
+    public MenuItem(long id, long restaurantId, String name, Money price, boolean available) {
+        this(id, restaurantId, name, price, available, UNLIMITED);
+    }
+
+    public MenuItem(long id, long restaurantId, String name, Money price, boolean available, int portionsLeft) {
         this.id = id;
         this.restaurantId = restaurantId;
         this.name = name;
         this.price = price;
+        this.available = available;
         this.portionsLeft = new AtomicInteger(portionsLeft);
     }
 
@@ -31,7 +41,7 @@ public final class MenuItem implements Identifiable<Long> {
     public void setPrice(Money price) { this.price = price; }
     public boolean isAvailable() {
         int current = portionsLeft.get();
-        return current == UNLIMITED || (current > 0);
+        return available && (current == UNLIMITED || current > 0);
     }
 
     public boolean tryReserve(int quantity) {

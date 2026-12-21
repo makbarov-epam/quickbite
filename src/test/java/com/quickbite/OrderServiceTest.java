@@ -1,5 +1,6 @@
 package com.quickbite;
 
+import com.quickbite.dao.OrdersDAO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,11 +16,7 @@ public final class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(Clock.systemDefaultZone());
-        service.addRestaurant(new Restaurant(1, "Plov House", "12 Market St", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
-        service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), 20));
-        service.addMenuItem(new MenuItem(102, 1, "Green tea", Money.of("2.20", "USD"), -1));
-        service.addMenuItem(new MenuItem(103, 1, "Samsa", Money.of("1.90", "USD"), 0));
+        service = newService(TestFixtures.catalog(), Clock.systemDefaultZone());
     }
 
     @Test
@@ -27,7 +24,7 @@ public final class OrderServiceTest {
         Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
         assertEquals(OrderStatus.PLACED, order.getStatus());
         assertEquals(2, order.getItems().size());
-        assertEquals(Money.of("19.20", "USD"), order.getTotal());
+        assertEquals(TestFixtures.eur("19.20"), order.getTotal());
     }
 
     @Test void rejectsUnavailableItem() {
@@ -39,8 +36,8 @@ public final class OrderServiceTest {
     }
     @Test
     void rejectsItemFromAnotherRestaurant() {
-        service.addRestaurant(new Restaurant(2, "Night Noodles", "3 Station Rd", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
-        service.addMenuItem(new MenuItem(201, 2, "Ramen", Money.of("11.90", "USD"), 20));
+        service.addRestaurant(new Restaurant(2, "Night Noodles", "3 Station Rd", TestFixtures.BERLIN, OpeningHours.ALL_DAY));
+        service.addMenuItem(new MenuItem(201, 2, "Ramen", TestFixtures.eur("11.90"), true, 20));
         assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(201L, 1)));
     }
 
@@ -64,11 +61,11 @@ public final class OrderServiceTest {
 
     @Test
     void threeTeasAtTenCentsAreThirtyCents() {
-        service = new OrderService(Clock.systemDefaultZone());
+        service = newService(TestFixtures.catalog(), Clock.systemDefaultZone());
         service.addRestaurant(new Restaurant(1, "Plov House", "address", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
-        service.addMenuItem(new MenuItem(301, 1, "Sugar Cube", Money.of("0.1", "USD"), 20));
+        service.addMenuItem(new MenuItem(301, 1, "Sugar Cube", TestFixtures.eur("0.1"), true, 20));
         Order order = service.placeOrder(1, Map.of(301L, 3));
-        assertEquals(order.getTotal(), Money.of("0.3", "USD"));
+        assertEquals(TestFixtures.eur("0.3"), order.getTotal());
     }
 
     @Test
@@ -78,7 +75,6 @@ public final class OrderServiceTest {
     }
     @Test
     void lookupStaysFastWithManyOrders() {
-        service.addMenuItem(new MenuItem(101, 1, "Plov", Money.of("8.50", "USD"), -1));
         for (int i = 0; i < 200_000; i++) {
             service.placeOrder(1, Map.of(101L, 1));
         }
@@ -102,5 +98,9 @@ public final class OrderServiceTest {
                 }
             }
         });
+    }
+
+    private static OrderService newService(MenuCatalog catalog, Clock clock) {
+        return new OrderService(catalog, new OrdersDAO(), clock);
     }
 }
