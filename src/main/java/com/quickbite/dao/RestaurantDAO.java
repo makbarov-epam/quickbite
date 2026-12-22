@@ -5,6 +5,8 @@ import com.quickbite.shared.exceptions.NotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public final class RestaurantDAO {
     private final InMemoryRepository<Restaurant, Long> restaurants = new InMemoryRepository<>();
@@ -17,4 +19,9 @@ public final class RestaurantDAO {
         return restaurants.findById(restaurantId)
                 .orElseThrow(() -> new NotFoundException("Restaurant", restaurantId));
     }
+
+    public List<Restaurant> findAll(){
+        return restaurants.findAll();
+    }
+
 }

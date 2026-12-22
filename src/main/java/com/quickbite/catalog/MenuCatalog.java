@@ -22,11 +22,12 @@ public class MenuCatalog {
     public MenuItem addMenuItem(MenuItem menuItem) {
         return menuItemDAO.addMenuItem(menuItem);
     }
-
     public Restaurant findRestaurant(long id) {
         return restaurantDAO.find(id);
     }
-
+    public List<Restaurant> restaurants() {
+        return restaurantDAO.findAll();
+    }
     public List<MenuItem> menuOf(long restaurantId) {
         return menuItemDAO.menuItemsForRestaurant(restaurantId);
     }

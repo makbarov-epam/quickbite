@@ -37,6 +37,9 @@ public final class Restaurant implements Identifiable<Long> {
     public ZoneId getZone() {
         return zone;
     }
+    public OpeningHours getHours() {
+        return this.hours;
+    }
 
     @Override public String toString() { return "Restaurant{id=" + id + ", name='" + name + "'}"; }
 
