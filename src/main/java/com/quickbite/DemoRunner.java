@@ -9,8 +9,12 @@ import com.quickbite.ordering.OrderItem;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.reporting.SalesReport;
 import com.quickbite.shared.Money;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -21,7 +25,6 @@ import java.util.Map;
 
 @Component
 public class DemoRunner implements ApplicationRunner {
-
 
     private final MenuCatalog menuCatalog;
     private final OrderService service;
@@ -35,25 +38,39 @@ public class DemoRunner implements ApplicationRunner {
         this.clock = clock;
     }
 
+    @PostConstruct
+    void postCostructRun(){
+        System.out.println("Post Construct called ..");
+    }
+    @PreDestroy
+    void preDestroyRun(){
+        System.out.println("Pre Destroy called ..");
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    void appReadyRun() {
+        System.out.println("App ready event called ..");
+    }
+
     @Override
     public void run(ApplicationArguments args) throws Exception {
         seed(menuCatalog);
 
-        Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
+//        Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
 
-        System.out.println("Placed: " + order);
+//        System.out.println("Placed: " + order);
 
-        service.accept(order.getId());
-        service.startPreparing(order.getId());
+//        service.accept(order.getId());
+//        service.startPreparing(order.getId());
+//
+//        System.out.println("Updated: " + service.findOrder(order.getId()));
 
-        System.out.println("Updated: " + service.findOrder(order.getId()));
-
-        for (OrderItem item : order.getItems()) {
-            System.out.printf(" %d x %-10s %s %n",
-                    item.quantity(),
-                    item.name(),
-                    item.lineTotal());
-        }
+//        for (OrderItem item : order.getItems()) {
+//            System.out.printf(" %d x %-10s %s %n",
+//                    item.quantity(),
+//                    item.name(),
+//                    item.lineTotal());
+//        }
 
         Map<Long, Money> report = salesReport.revenueByRestaurant(LocalDate.now(clock));
 
