@@ -1,7 +1,12 @@
 package com.quickbite;
 
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.catalog.OpeningHours;
+import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
-import com.quickbite.exceptions.RestaurantClosedException;
+import com.quickbite.ordering.OrderService;
+import com.quickbite.shared.exceptions.RestaurantClosedException;
 import org.junit.jupiter.api.Test;
 
 import java.time.*;

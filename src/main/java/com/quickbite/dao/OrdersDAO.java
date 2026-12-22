@@ -1,13 +1,15 @@
 package com.quickbite.dao;
 
-import com.quickbite.Order;
-import com.quickbite.OrderItem;
-import com.quickbite.exceptions.NotFoundException;
+import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderItem;
+import com.quickbite.shared.exceptions.NotFoundException;
+import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public final class OrdersDAO {
     private final InMemoryRepository<Order, Long> orders = new InMemoryRepository<>();
     private final AtomicLong nextOrderId = new AtomicLong(1);

@@ -1,4 +1,4 @@
-package com.quickbite.model;
+package com.quickbite.shared;
 
 import java.time.*;
 

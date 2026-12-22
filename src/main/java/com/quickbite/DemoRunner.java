@@ -1,26 +1,42 @@
 package com.quickbite;
 
-import com.quickbite.dao.MenuItemDAO;
-import com.quickbite.dao.OrdersDAO;
-import com.quickbite.dao.RestaurantDAO;
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.catalog.OpeningHours;
+import com.quickbite.catalog.Restaurant;
+import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderItem;
+import com.quickbite.ordering.OrderService;
+import com.quickbite.reporting.SalesReport;
+import com.quickbite.shared.Money;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
 
-import java.time.*;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Map;
 
-public final class QuickBiteApp {
+@Component
+public class DemoRunner implements ApplicationRunner {
 
-    private QuickBiteApp() {
+
+    private final MenuCatalog menuCatalog;
+    private final OrderService service;
+    private final SalesReport salesReport;
+    private final Clock clock;
+
+    public DemoRunner(MenuCatalog menuCatalog, OrderService service, SalesReport salesReport, Clock clock) {
+        this.menuCatalog = menuCatalog;
+        this.service = service;
+        this.salesReport = salesReport;
+        this.clock = clock;
     }
 
-    public static void main(String[] args) {
-        Clock clock = Clock.systemUTC();
-        OrdersDAO ordersDAO = new OrdersDAO();
-        RestaurantDAO restaurantDAO = new RestaurantDAO();
-        MenuItemDAO menuItemDAO = new MenuItemDAO();
-
-        MenuCatalog menuCatalog = new MenuCatalog(restaurantDAO, menuItemDAO);
-        OrderService service = new OrderService(menuCatalog, ordersDAO, clock);
-
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
         seed(menuCatalog);
 
         Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
@@ -39,7 +55,6 @@ public final class QuickBiteApp {
                     item.lineTotal());
         }
 
-        SalesReport salesReport = new SalesReport(service);
         Map<Long, Money> report = salesReport.revenueByRestaurant(LocalDate.now(clock));
 
         System.out.println(report);

@@ -1,6 +1,13 @@
 package com.quickbite;
 
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.catalog.OpeningHours;
+import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
+import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderService;
+import com.quickbite.ordering.OrderStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

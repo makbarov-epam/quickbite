@@ -1,6 +1,10 @@
 package com.quickbite;
 
-import com.quickbite.exceptions.IllegalOrderTransitionException;
+import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderItem;
+import com.quickbite.ordering.OrderStatus;
+import com.quickbite.shared.exceptions.IllegalOrderTransitionException;
+import com.quickbite.shared.Money;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

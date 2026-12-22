@@ -1,4 +1,4 @@
-package com.quickbite.exceptions;
+package com.quickbite.shared.exceptions;
 
 public class NotFoundException extends QuickBiteException {
     private final String type;

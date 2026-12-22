@@ -1,6 +1,7 @@
-package com.quickbite;
+package com.quickbite.catalog;
 
-import com.quickbite.model.Identifiable;
+import com.quickbite.shared.Money;
+import com.quickbite.shared.Identifiable;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

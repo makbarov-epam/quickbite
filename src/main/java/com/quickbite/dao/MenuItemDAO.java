@@ -1,10 +1,12 @@
 package com.quickbite.dao;
 
-import com.quickbite.MenuItem;
-import com.quickbite.exceptions.NotFoundException;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.shared.exceptions.NotFoundException;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public final class MenuItemDAO {
     private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
 

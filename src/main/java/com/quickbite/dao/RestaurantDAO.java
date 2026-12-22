@@ -1,8 +1,11 @@
 package com.quickbite.dao;
 
-import com.quickbite.Restaurant;
-import com.quickbite.exceptions.NotFoundException;
+import com.quickbite.catalog.Restaurant;
+import com.quickbite.shared.exceptions.NotFoundException;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public final class RestaurantDAO {
     private final InMemoryRepository<Restaurant, Long> restaurants = new InMemoryRepository<>();
 

@@ -1,7 +1,10 @@
 package com.quickbite;
 
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
 import com.quickbite.dao.OrdersDAO;
-import com.quickbite.exceptions.ItemUnavailableException;
+import com.quickbite.ordering.OrderService;
+import com.quickbite.shared.exceptions.ItemUnavailableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 

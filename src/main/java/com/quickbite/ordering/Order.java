@@ -1,7 +1,8 @@
-package com.quickbite;
+package com.quickbite.ordering;
 
-import com.quickbite.exceptions.IllegalOrderTransitionException;
-import com.quickbite.model.Identifiable;
+import com.quickbite.shared.Money;
+import com.quickbite.shared.exceptions.IllegalOrderTransitionException;
+import com.quickbite.shared.Identifiable;
 
 import java.time.Instant;
 import java.util.List;

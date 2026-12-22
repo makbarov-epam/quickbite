@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.ordering;
 
 public enum OrderStatus {
     PLACED,

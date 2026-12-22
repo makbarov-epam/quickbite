@@ -1,13 +1,19 @@
-package com.quickbite;
+package com.quickbite.ordering;
 
-import com.quickbite.dao.MenuItemDAO;
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
-import com.quickbite.dao.RestaurantDAO;
-import com.quickbite.exceptions.*;
+import com.quickbite.shared.exceptions.InvalidOrderException;
+import com.quickbite.shared.exceptions.ItemUnavailableException;
+import com.quickbite.shared.exceptions.QuickBiteException;
+import com.quickbite.shared.exceptions.RestaurantClosedException;
+import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.util.*;
 
+@Service
 public final class OrderService {
 
 

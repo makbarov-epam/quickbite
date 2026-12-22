@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.shared;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

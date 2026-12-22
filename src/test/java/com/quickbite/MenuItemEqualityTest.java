@@ -1,5 +1,7 @@
 package com.quickbite;
 
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.shared.Money;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

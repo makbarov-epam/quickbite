@@ -1,6 +1,6 @@
-package com.quickbite;
+package com.quickbite.catalog;
 
-import com.quickbite.model.Identifiable;
+import com.quickbite.shared.Identifiable;
 
 import java.time.Instant;
 import java.time.LocalTime;
@@ -37,9 +37,6 @@ public final class Restaurant implements Identifiable<Long> {
     public ZoneId getZone() {
         return zone;
     }
-
-
-
 
     @Override public String toString() { return "Restaurant{id=" + id + ", name='" + name + "'}"; }
 

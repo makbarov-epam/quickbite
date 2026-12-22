@@ -1,10 +1,12 @@
-package com.quickbite;
+package com.quickbite.catalog;
 
 import com.quickbite.dao.MenuItemDAO;
 import com.quickbite.dao.RestaurantDAO;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class MenuCatalog {
 
     private final RestaurantDAO restaurantDAO;

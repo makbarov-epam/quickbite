@@ -1,6 +1,6 @@
-package com.quickbite.exceptions;
+package com.quickbite.shared.exceptions;
 
-import com.quickbite.OrderStatus;
+import com.quickbite.ordering.OrderStatus;
 
 public class IllegalOrderTransitionException extends QuickBiteException {
     private final OrderStatus from;

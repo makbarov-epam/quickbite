@@ -1,4 +1,10 @@
-package com.quickbite;
+package com.quickbite.reporting;
+
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.dao.OrdersDAO;
+import com.quickbite.shared.Money;
+import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderStatus;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -9,14 +15,17 @@ import java.util.stream.Collectors;
 
 public class SalesReport {
 
-    private final OrderService orderService;
+    private final MenuCatalog menuCatalog;
+    private final OrdersDAO ordersDAO;
 
-    public SalesReport(OrderService orderService) {
-        this.orderService = orderService;
+
+    public SalesReport(MenuCatalog catalog, OrdersDAO ordersDAO) {
+        this.menuCatalog = catalog;
+        this.ordersDAO = ordersDAO;
     }
 
     public Map<Long, Money> revenueByRestaurant(LocalDate localDay) {
-        return this.orderService.getOrders().stream()
+        return this.ordersDAO.findAll().stream()
                 .filter(order -> order.getStatus().equals(OrderStatus.DELIVERED))
                 .filter(order -> localDayOf(order).equals(localDay))
                 .collect(Collectors.toMap(
@@ -27,7 +36,7 @@ public class SalesReport {
     }
 
     public Map<OrderStatus, Long> countByStatus() {
-        return this.orderService.getOrders()
+        return this.ordersDAO.findAll()
                 .stream()
                 .collect(Collectors.groupingBy(
                             Order::getStatus,
@@ -36,7 +45,7 @@ public class SalesReport {
                 ));
     }
     private LocalDate localDayOf(Order order) {
-        ZoneId zone = orderService.findRestaurant(order.getRestaurantId()).getZone();
+        ZoneId zone = menuCatalog.findRestaurant(order.getRestaurantId()).getZone();
         return order.getPlacedAt().atZone(zone).toLocalDate();
     }
 

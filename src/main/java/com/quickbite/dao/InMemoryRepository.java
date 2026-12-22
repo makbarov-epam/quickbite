@@ -1,6 +1,6 @@
 package com.quickbite.dao;
 
-import com.quickbite.model.Identifiable;
+import com.quickbite.shared.Identifiable;
 
 import java.util.Collection;
 import java.util.List;

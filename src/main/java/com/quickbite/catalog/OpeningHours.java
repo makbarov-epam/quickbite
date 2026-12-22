@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.catalog;
 
 import java.time.LocalTime;
 import java.util.Objects;

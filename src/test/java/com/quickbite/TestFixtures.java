@@ -1,7 +1,12 @@
 package com.quickbite;
 
+import com.quickbite.catalog.MenuCatalog;
+import com.quickbite.catalog.MenuItem;
+import com.quickbite.catalog.OpeningHours;
+import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.MenuItemDAO;
 import com.quickbite.dao.RestaurantDAO;
+import com.quickbite.shared.Money;
 
 import java.time.Clock;
 import java.time.Instant;

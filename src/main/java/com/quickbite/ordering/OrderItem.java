@@ -1,4 +1,7 @@
-package com.quickbite;
+package com.quickbite.ordering;
+
+import com.quickbite.shared.Money;
+import com.quickbite.catalog.MenuItem;
 
 import java.util.Objects;
 
@@ -11,7 +14,7 @@ public record OrderItem(long menuItemId, String name, Money unitPrice, int quant
         }
     }
 
-    public static OrderItem of(MenuItem item,  int quantity) {
+    public static OrderItem of(MenuItem item, int quantity) {
         return new OrderItem(item.getId(), item.getName(), item.getPrice(), quantity);
     }
     public Money lineTotal() {
