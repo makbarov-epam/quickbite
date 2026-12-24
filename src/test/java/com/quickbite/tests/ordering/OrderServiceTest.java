@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.tests.ordering;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
@@ -8,6 +8,7 @@ import com.quickbite.dao.OrdersDAO;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.ordering.OrderStatus;
+import com.quickbite.tests.support.TestFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -108,6 +109,6 @@ public final class OrderServiceTest {
     }
 
     private static OrderService newService(MenuCatalog catalog, Clock clock) {
-        return new OrderService(catalog, new OrdersDAO(), clock);
+        return new OrderService(catalog, new OrdersDAO(), clock, TestFixtures.limits());
     }
 }

@@ -1,9 +1,9 @@
-package com.quickbite;
+package com.quickbite.tests.application;
 
+import com.quickbite.tests.support.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.lang.reflect.Field;
@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest
+@QuickBiteIntegrationTest
 class StatelessBeansTest {
     @Autowired
     ConfigurableApplicationContext context;

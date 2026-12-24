@@ -1,16 +1,16 @@
-package com.quickbite;
+package com.quickbite.tests.application;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.ordering.OrderService;
+import com.quickbite.tests.support.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-@SpringBootTest
+@QuickBiteIntegrationTest
 public class QuickBiteApplicationTests {
     @Autowired
     MenuCatalog catalog;

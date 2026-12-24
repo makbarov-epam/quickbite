@@ -8,12 +8,10 @@ import com.quickbite.shared.exceptions.InvalidOrderException;
 import com.quickbite.shared.exceptions.ItemUnavailableException;
 import com.quickbite.shared.exceptions.QuickBiteException;
 import com.quickbite.shared.exceptions.RestaurantClosedException;
-import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.util.*;
 
-@Service
 public final class OrderService {
 
 
@@ -21,11 +19,13 @@ public final class OrderService {
     private final OrdersDAO orders;
 
     private final Clock clock;
+    private final OrderLimits limits;
 
-    public OrderService(MenuCatalog menuCatalog, OrdersDAO ordersDAO, Clock clock) {
+    public OrderService(MenuCatalog menuCatalog, OrdersDAO ordersDAO, Clock clock, OrderLimits limits) {
         this.catalog = menuCatalog;
         this.orders = ordersDAO;
         this.clock = clock;
+        this.limits = limits;
     }
 
     public void addRestaurant(Restaurant restaurant) {
@@ -39,7 +39,8 @@ public final class OrderService {
     public Restaurant findRestaurant(long restaurantId) {
         return catalog.findRestaurant(restaurantId);
     }
-//    public MenuItem findMenuItem(long menuId) {
+
+    //    public MenuItem findMenuItem(long menuId) {
 //        return catalog.menuItem(menuId);
 //    }
     public Order findOrder(long orderId) {
@@ -49,6 +50,7 @@ public final class OrderService {
     public List<Order> getOrders() {
         return orders.findAll();
     }
+
     public void removeOrder(Long orderId) {
         orders.remove(orderId);
     }
@@ -56,29 +58,39 @@ public final class OrderService {
     public Order placeOrder(long restaurantId, Map<Long, Integer> quantitiesByMenuItemId) {
         Restaurant restaurant = findRestaurant(restaurantId);
 
+        if(quantitiesByMenuItemId.size() > limits.maxLines()) {
+            throw new InvalidOrderException("At most " + limits.maxLines() + " different items per order");
+        }
+
         if (!restaurant.isOpenAt(clock.instant())) {
-             throw new RestaurantClosedException(restaurant.getName());
+            throw new RestaurantClosedException(restaurant.getName());
         }
 
         Map<MenuItem, Integer> reserved = new LinkedHashMap<>();
         List<OrderItem> orderItems = new ArrayList<>();
         try {
             for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
+
+                int quantity = entry.getValue();
+
                 MenuItem item = catalog.findMenuItem(entry.getKey());
                 if (item.getRestaurantId() != restaurantId) {
                     throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
                 }
-                if (!item.isAvailable() || !item.tryReserve(entry.getValue())) {
+                if (quantity > limits.maxQuantityPerLine()) {
+                    throw new InvalidOrderException("At most " + limits.maxQuantityPerLine() + " of one item per order");
+                }
+
+                if (!item.isAvailable() || !item.tryReserve(quantity)) {
                     throw new ItemUnavailableException(item.getId(), item.getName());
                 }
-                reserved.put(item, entry.getValue());
+                reserved.put(item, quantity);
 
-                OrderItem orderItem = OrderItem.of(item, entry.getValue());
+                OrderItem orderItem = OrderItem.of(item, quantity);
                 orderItems.add(orderItem);
             }
             return orders.create(restaurantId, orderItems, clock.instant());
-        }
-        catch (QuickBiteException exception) {
+        } catch (QuickBiteException exception) {
             reserved.forEach(MenuItem::release);
             throw exception;
         }

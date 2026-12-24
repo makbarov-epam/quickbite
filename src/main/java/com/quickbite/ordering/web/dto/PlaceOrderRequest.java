@@ -1,11 +1,21 @@
 package com.quickbite.ordering.web.dto;
 
+import com.quickbite.shared.DistinctMenuItems;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public record PlaceOrderRequest(Long restaurantId, List<OrderLineRequest> items) {
+public record PlaceOrderRequest(
+        @NotNull
+        Long restaurantId,
+        @NotEmpty @Size(max = 20) @DistinctMenuItems
+        List<@NotNull @Valid OrderLineRequest> items) {
     /**
      * Duplicate lines for the same item are merged; order of first appearance is kept.
      */

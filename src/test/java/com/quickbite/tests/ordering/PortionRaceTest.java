@@ -1,10 +1,11 @@
-package com.quickbite;
+package com.quickbite.tests.ordering;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
 import com.quickbite.dao.OrdersDAO;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.shared.exceptions.ItemUnavailableException;
+import com.quickbite.tests.support.TestFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 
@@ -26,7 +27,7 @@ public class PortionRaceTest {
     @BeforeEach
     void setUp() {
         MenuCatalog catalog = TestFixtures.catalog();
-        service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock("2026-12-20T12:00:00Z"));
+        service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock("2026-12-20T12:00:00Z"), TestFixtures.limits());
         plov = new MenuItem(101L, 1, "Plov", TestFixtures.eur("8.50"), true, 20);
         catalog.addMenuItem(plov);
     }

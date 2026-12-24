@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.tests.catalog;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
@@ -7,6 +7,7 @@ import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.shared.exceptions.RestaurantClosedException;
+import com.quickbite.tests.support.TestFixtures;
 import org.junit.jupiter.api.Test;
 
 import java.time.*;
@@ -34,7 +35,7 @@ public class OpeningHoursTest {
 
     private static OrderService serviceAt(String instant) {
         MenuCatalog catalog = TestFixtures.catalog();
-        OrderService service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock(instant));
+        OrderService service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock(instant), TestFixtures.limits());
         OpeningHours hours = new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
         service.addRestaurant(new Restaurant(2L, "Day Cafe", "2 Central Sq", TestFixtures.BERLIN, hours));
         service.addMenuItem(new MenuItem(201L, 2L, "Coffee", TestFixtures.eur("3.00"), true));

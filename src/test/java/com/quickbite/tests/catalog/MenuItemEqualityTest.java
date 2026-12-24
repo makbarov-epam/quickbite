@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.tests.catalog;
 
 import com.quickbite.catalog.MenuItem;
 import com.quickbite.shared.Money;

@@ -7,7 +7,9 @@ import com.quickbite.shared.web.MoneyDto;
 import java.time.Instant;
 import java.util.List;
 
-public record OrderResponse(long id, long restaurantId, OrderStatus status,
+public record OrderResponse(long id,
+                            long restaurantId,
+                            OrderStatus status,
                             List<OrderLineResponse> items,
                             MoneyDto total, Instant placedAt) {
     static public OrderResponse of(Order o) {

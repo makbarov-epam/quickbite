@@ -1,4 +1,4 @@
-package com.quickbite;
+package com.quickbite.tests.ordering;
 
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderItem;

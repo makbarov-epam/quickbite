@@ -1,22 +1,22 @@
-package com.quickbite;
+package com.quickbite.tests.ordering;
 
+import com.quickbite.tests.support.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@QuickBiteIntegrationTest
 class NewOrderApiTest {
     private static final String BODY = """
             {"restaurantId": 1,
@@ -30,7 +30,7 @@ class NewOrderApiTest {
     @Test
     void postCreatesOrderAndLocationServesIt() throws Exception {
         MvcResult created = mvc.perform(post("/api/orders")
-                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(APPLICATION_JSON)
                         .content(BODY))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/orders/\\d+")))
@@ -45,5 +45,11 @@ class NewOrderApiTest {
                 .andExpect(jsonPath("$.total.amount").value("19.20"))
                 .andExpect(content -> assertThat(content.getResponse().getContentAsString())
                         .isEqualTo(created.getResponse().getContentAsString()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "{\"restaurantId\":1,\"items\":[]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":0}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":102,\"quantity\":5000}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101}]}", "{\"items\":[{\"menuItemId\":101,\"quantity\":1}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1},{\"menuItemId\":101,\"quantity\":2}]}"})
+    void rejectsMalformedOrders(String body) throws Exception {
+        mvc.perform(post("/api/orders").contentType(APPLICATION_JSON).content(body)) .andExpect(status().isBadRequest());
     }
 }

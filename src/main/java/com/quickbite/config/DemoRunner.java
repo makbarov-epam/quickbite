@@ -11,6 +11,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,10 @@ import java.time.ZoneId;
 import java.util.Map;
 
 @Component
+@ConditionalOnProperty(
+        prefix = "quickbite.demo-data",
+        name = "enabled",
+        havingValue = "true")
 public class DemoRunner implements ApplicationRunner {
 
     private final MenuCatalog menuCatalog;
@@ -37,11 +42,12 @@ public class DemoRunner implements ApplicationRunner {
     }
 
     @PostConstruct
-    void postCostructRun(){
+    void postCostructRun() {
         System.out.println("Post Construct called ..");
     }
+
     @PreDestroy
-    void preDestroyRun(){
+    void preDestroyRun() {
         System.out.println("Pre Destroy called ..");
     }
 

@@ -4,6 +4,7 @@ import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.ordering.web.dto.OrderResponse;
 import com.quickbite.ordering.web.dto.PlaceOrderRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -12,7 +13,7 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/api/orders")
-class OrderController {
+public class OrderController {
     private final OrderService orderService;
 
     OrderController(OrderService orderService) {
@@ -20,7 +21,7 @@ class OrderController {
     }
 
     @PostMapping
-    ResponseEntity<OrderResponse> place(@RequestBody PlaceOrderRequest request) {
+    ResponseEntity<OrderResponse> place(@Valid @RequestBody PlaceOrderRequest request) {
         Order order = orderService.placeOrder(request.restaurantId(),
                 request.quantitiesByMenuItemId());
 

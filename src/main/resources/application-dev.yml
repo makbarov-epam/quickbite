@@ -1,0 +1,7 @@
+quickbite:
+  demo-data:
+    enabled: true
+
+logging:
+  level:
+    com.quickbite: DEBUG

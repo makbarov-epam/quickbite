@@ -1,0 +1,10 @@
+spring:
+  application:
+    name:
+      quickbite
+quickbite:
+  orders:
+    max-lines: 20
+    max-quantity-per-line: 50
+  demo-data:
+    enabled: false
