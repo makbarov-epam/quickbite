@@ -1,13 +1,13 @@
 package com.quickbite.tests.persistence;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.MountableFile;
-import org.testcontainers.utility.TestcontainersConfiguration;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -15,33 +15,25 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class SchemaTest {
+@Testcontainers
+class MigrationTest {
 
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine")
-            .withCopyFileToContainer(MountableFile.forClasspathResource("db/schema.sql"), "/docker-entrypoint-initdb.d/01-schema.sql")
-            .withReuse(true);
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
 
     @BeforeAll
-    static void startPostgres() {
-        postgres.start();
-    }
-
-    @AfterAll
-    static void stopPostgresWhenReuseIsDisabled() {
-        if (!TestcontainersConfiguration.getInstance().environmentSupportsReuse()) {
-            postgres.stop();
-        }
-    }
-
-    @BeforeEach
-    void resetSchemaData() throws SQLException {
-        try (Connection connection = connect(); Statement statement = connection.createStatement()) {
-            statement.execute("TRUNCATE order_item, orders, menu_item, restaurant RESTART IDENTITY CASCADE");
-        }
+    static void migrate() {
+        Flyway.configure()
+                .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+                .load()
+                .migrate();
     }
 
     static Connection connect() throws SQLException {
-        return DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        return DriverManager.getConnection(
+                postgres.getJdbcUrl(),
+                postgres.getUsername(),
+                postgres.getPassword());
     }
 
     static long insertRestaurant(Statement s) throws SQLException {

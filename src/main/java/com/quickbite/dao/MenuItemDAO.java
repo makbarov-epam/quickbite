@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public final class MenuItemDAO {
+public class MenuItemDAO {
     private final InMemoryRepository<MenuItem, Long> menuItems = new InMemoryRepository<>();
 
     public MenuItem addMenuItem(MenuItem menuItem) {

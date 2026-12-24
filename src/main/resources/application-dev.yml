@@ -5,3 +5,11 @@ quickbite:
 logging:
   level:
     com.quickbite: DEBUG
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/quickbite
+    username: quickbite
+    password: quickbite
+  flyway:
+    baseline-on-migrate: true

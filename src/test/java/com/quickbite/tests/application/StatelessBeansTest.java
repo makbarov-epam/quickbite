@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.util.ClassUtils;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -22,7 +23,8 @@ class StatelessBeansTest {
         ConfigurableListableBeanFactory factory = context.getBeanFactory();
         List<String> offenders = new ArrayList<>();
         for (String name : factory.getBeanDefinitionNames()) {
-            Class<?> type = factory.getType(name);
+            Class<?> proxied = factory.getType(name);
+            Class<?> type = proxied == null ? null : ClassUtils.getUserClass(proxied);
             if (!factory.getBeanDefinition(name).isSingleton() || type == null || !type.getPackageName().startsWith("com.quickbite")) {
                 continue;
             }

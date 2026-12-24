@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public final class RestaurantDAO {
+public class RestaurantDAO {
     private final InMemoryRepository<Restaurant, Long> restaurants = new InMemoryRepository<>();
 
     public Restaurant addRestaurant(Restaurant restaurant) {
