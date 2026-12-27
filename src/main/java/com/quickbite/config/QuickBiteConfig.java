@@ -28,12 +28,12 @@ public class QuickBiteConfig {
     }
 
     @Bean
-    OrderService orderService(MenuCatalog catalog, OrdersDAO ordersDAO, Clock clock, OrderLimits limits) {
+    OrderService orderService(MenuCatalog catalog, OrderRepository ordersDAO, Clock clock, OrderLimits limits) {
         return new OrderService(catalog, ordersDAO, clock, limits);
     }
 
     @Bean
-    SalesReport salesReport(MenuCatalog catalog, OrdersDAO ordersDAO) {
+    SalesReport salesReport(MenuCatalog catalog, OrderRepository ordersDAO) {
         return new SalesReport(catalog, ordersDAO);
     }
 

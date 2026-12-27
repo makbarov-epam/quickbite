@@ -67,12 +67,13 @@ class RepositoryMappingTest {
                 new OrderItem(101L, "Plov", TestFixtures.eur("8.50"), 2),
                 new OrderItem(102L, "Green tea", TestFixtures.eur("2.20"), 1));
         Instant placedAt = Instant.parse("2026-12-20T12:00:00Z");
-        Order order = new Order(501L, 1L, items, placedAt);
+        Order order = new Order(1L, items, placedAt);
         order.accept();
         orders.saveAndFlush(order);
+        Long id = order.getId();
         entityManager.clear();
 
-        Order loaded = orders.findById(501L).orElseThrow();
+        Order loaded = orders.findById(id).orElseThrow();
         assertEquals(OrderStatus.ACCEPTED, loaded.getStatus());
         assertEquals(placedAt, loaded.getPlacedAt());
         assertEquals(items, loaded.getItems());

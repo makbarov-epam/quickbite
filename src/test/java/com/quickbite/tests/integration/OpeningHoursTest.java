@@ -3,7 +3,7 @@ package com.quickbite.tests.integration;
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.OpeningHours;
 import com.quickbite.catalog.Restaurant;
-import com.quickbite.dao.OrdersDAO;
+import com.quickbite.dao.OrderRepository;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.shared.exceptions.RestaurantClosedException;
 import com.quickbite.tests.shared.TestFixtures;
@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class OpeningHoursTest {
     @Autowired
     MenuCatalog catalog;
+
+    @Autowired
+    OrderRepository orderRepository;
 
     @Test
     void restaurantAnswersInItsOwnZone() {
@@ -42,7 +45,7 @@ public class OpeningHoursTest {
     }
 
     private OrderService serviceAt(String instant) {
-        OrderService service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock(instant), TestFixtures.limits());
+        OrderService service = new OrderService(catalog, orderRepository, TestFixtures.fixedClock(instant), TestFixtures.limits());
         Restaurant restaurant = catalog.findRestaurant(2L);
         restaurant.setOpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
         catalog.addRestaurant(restaurant);

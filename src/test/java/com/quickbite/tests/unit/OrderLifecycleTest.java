@@ -17,7 +17,7 @@ public class OrderLifecycleTest {
     @Test
     void deliveredOrderCannotGoBackToPlaced() {
         Order order = new Order(
-                1,
+                1L,
                 1,
                 List.of(new OrderItem(1, "Item", Money.of("1.00", "USD"), 1)), Instant.now());
         order.accept();

@@ -2,7 +2,8 @@ package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
-import com.quickbite.dao.OrdersDAO;
+import com.quickbite.dao.OrderRepository;
+import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.shared.exceptions.ItemUnavailableException;
 import com.quickbite.tests.shared.TestFixtures;
@@ -15,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,13 +33,18 @@ public class PortionRaceTest {
     @Autowired
     MenuCatalog catalog;
 
+    @Autowired
+    OrderRepository orderRepository;
+
     private OrderService service;
     private MenuItem plov;
     private int originalPortions;
+    private Set<Long> existingOrderIds;
 
     @BeforeEach
     void setUp() {
-        service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock("2026-12-20T12:00:00Z"), TestFixtures.limits());
+        existingOrderIds = orderRepository.findAll().stream().map(Order::getId).collect(Collectors.toSet());
+        service = new OrderService(catalog, orderRepository, TestFixtures.fixedClock("2026-12-20T12:00:00Z"), TestFixtures.limits());
         plov = catalog.findMenuItem(101L);
         originalPortions = plov.getPortionsLeft();
         plov.release(20 - plov.getPortionsLeft());
@@ -45,6 +53,8 @@ public class PortionRaceTest {
 
     @AfterEach
     void restorePortions() {
+        orderRepository.deleteAll(orderRepository.findAll().stream()
+                .filter(o -> !existingOrderIds.contains(o.getId())).toList());
         MenuItem item = catalog.findMenuItem(101L);
         item.release(originalPortions - item.getPortionsLeft());
         catalog.addMenuItem(item);
@@ -83,7 +93,7 @@ public class PortionRaceTest {
         assertEquals(20, succeeded.get(), "orders accepted");
         assertEquals(customers - 20, soldOut.get(), "orders rejected as sold out");
         assertEquals(0, catalog.findMenuItem(101L).getPortionsLeft(), "portions left");
-        assertEquals(20, service.getOrders().size(), "orders stored (ids never collided)");
+        assertEquals(existingOrderIds.size() + 20, service.getOrders().size(), "orders stored (ids never collided)");
 
     }
 }

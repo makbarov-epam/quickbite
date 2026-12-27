@@ -1,7 +1,7 @@
 package com.quickbite.reporting;
 
 import com.quickbite.catalog.MenuCatalog;
-import com.quickbite.dao.OrdersDAO;
+import com.quickbite.dao.OrderRepository;
 import com.quickbite.shared.Money;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderStatus;
@@ -16,10 +16,10 @@ import java.util.stream.Collectors;
 public class SalesReport {
 
     private final MenuCatalog menuCatalog;
-    private final OrdersDAO ordersDAO;
+    private final OrderRepository ordersDAO;
 
 
-    public SalesReport(MenuCatalog catalog, OrdersDAO ordersDAO) {
+    public SalesReport(MenuCatalog catalog, OrderRepository ordersDAO) {
         this.menuCatalog = catalog;
         this.ordersDAO = ordersDAO;
     }

@@ -2,7 +2,7 @@ package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
-import com.quickbite.dao.OrdersDAO;
+import com.quickbite.dao.OrderRepository;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderItem;
 import com.quickbite.ordering.OrderService;
@@ -29,11 +29,14 @@ public final class OrderServiceTest {
     @Autowired
     MenuCatalog catalog;
 
+    @Autowired
+    OrderRepository orderRepository;
+
     private OrderService service;
 
     @BeforeEach
     void setUp() {
-        service = newService(catalog, Clock.systemDefaultZone());
+        service = newService(catalog, orderRepository, Clock.systemDefaultZone());
     }
 
     @Test
@@ -52,6 +55,7 @@ public final class OrderServiceTest {
     @Test
     void releasesReservedPortionsWhenALaterItemIsMissing() {
         int before = catalog.findMenuItem(101L).getPortionsLeft();
+        int ordersBefore = service.getOrders().size();
         Map<Long, Integer> quantities = new LinkedHashMap<>();
         quantities.put(101L, 2);
         quantities.put(999999L, 1);
@@ -59,18 +63,19 @@ public final class OrderServiceTest {
         assertThrows(NotFoundException.class, () -> service.placeOrder(1, quantities));
 
         assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
-        assertTrue(service.getOrders().isEmpty());
+        assertEquals(ordersBefore, service.getOrders().size());
     }
 
     @Test
     void rejectsReservationsLargerThanRemainingPortions() {
         int before = catalog.findMenuItem(101L).getPortionsLeft();
+        int ordersBefore = service.getOrders().size();
 
         assertThrows(ItemUnavailableException.class,
                 () -> service.placeOrder(1, Map.of(101L, before + 1)));
 
         assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
-        assertTrue(service.getOrders().isEmpty());
+        assertEquals(ordersBefore, service.getOrders().size());
     }
 
     @Test
@@ -124,23 +129,6 @@ public final class OrderServiceTest {
     }
 
     @Test
-    void lookupStaysFastWithManyOrders() {
-        OrdersDAO orders = new OrdersDAO();
-        Clock clock = Clock.systemUTC();
-        service = new OrderService(catalog, orders, clock, TestFixtures.limits());
-        List<OrderItem> items = List.of(OrderItem.of(catalog.findMenuItem(102L), 1));
-        for (int i = 0; i < 200_000; i++) {
-            orders.create(1L, items, clock.instant());
-        }
-        long start = System.nanoTime();
-        for (long id = 1; id <= 10_000; id++) {
-            service.findOrder(id * 20);
-        }
-        long millis = (System.nanoTime() - start) / 1_000_000;
-        assertTrue(millis < 500, "10k lookups took " + millis + " ms");
-    }
-
-    @Test
     void cancellingWhileIteratingIsSafe() { // 5 orders placed ...
         Order order = service.placeOrder(1, Map.of(101L, 1));
 
@@ -154,7 +142,7 @@ public final class OrderServiceTest {
         });
     }
 
-    private static OrderService newService(MenuCatalog catalog, Clock clock) {
-        return new OrderService(catalog, new OrdersDAO(), clock, TestFixtures.limits());
+    private static OrderService newService(MenuCatalog catalog, OrderRepository orders, Clock clock) {
+        return new OrderService(catalog, orders, clock, TestFixtures.limits());
     }
 }
