@@ -1,4 +1,4 @@
-package com.quickbite.tests.catalog;
+package com.quickbite.tests.integration.slice;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
@@ -6,7 +6,7 @@ import com.quickbite.catalog.OpeningHours;
 import com.quickbite.catalog.Restaurant;
 import com.quickbite.catalog.web.CatalogController;
 import com.quickbite.shared.exceptions.NotFoundException;
-import com.quickbite.tests.support.TestFixtures;
+import com.quickbite.tests.shared.TestFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

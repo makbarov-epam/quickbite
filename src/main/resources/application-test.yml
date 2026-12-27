@@ -1,3 +1,7 @@
 quickbite:
   demo-data:
     enabled: true
+
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-data

@@ -1,4 +1,4 @@
-package com.quickbite.tests.support;
+package com.quickbite.tests.shared;
 
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;

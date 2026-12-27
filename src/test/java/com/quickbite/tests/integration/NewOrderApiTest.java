@@ -1,12 +1,13 @@
-package com.quickbite.tests.ordering;
+package com.quickbite.tests.integration;
 
-import com.quickbite.tests.support.QuickBiteIntegrationTest;
+import com.quickbite.tests.shared.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @QuickBiteIntegrationTest
+@Transactional
 class NewOrderApiTest {
     private static final String BODY = """
             {"restaurantId": 1,
@@ -48,8 +50,8 @@ class NewOrderApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "{\"restaurantId\":1,\"items\":[]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":0}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":102,\"quantity\":5000}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101}]}", "{\"items\":[{\"menuItemId\":101,\"quantity\":1}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1},{\"menuItemId\":101,\"quantity\":2}]}"})
+    @ValueSource(strings = {"{\"restaurantId\":1,\"items\":[]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":0}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":102,\"quantity\":5000}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101}]}", "{\"items\":[{\"menuItemId\":101,\"quantity\":1}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1},{\"menuItemId\":101,\"quantity\":2}]}"})
     void rejectsMalformedOrders(String body) throws Exception {
-        mvc.perform(post("/api/orders").contentType(APPLICATION_JSON).content(body)) .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/orders").contentType(APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
     }
 }

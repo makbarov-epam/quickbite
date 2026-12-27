@@ -2,6 +2,11 @@ spring:
   application:
     name:
       quickbite
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
 quickbite:
   orders:
     max-lines: 20

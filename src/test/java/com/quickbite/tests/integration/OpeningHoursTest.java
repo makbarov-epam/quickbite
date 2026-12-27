@@ -1,21 +1,28 @@
-package com.quickbite.tests.catalog;
+package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
-import com.quickbite.catalog.MenuItem;
 import com.quickbite.catalog.OpeningHours;
 import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.shared.exceptions.RestaurantClosedException;
-import com.quickbite.tests.support.TestFixtures;
+import com.quickbite.tests.shared.TestFixtures;
+import com.quickbite.tests.shared.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@QuickBiteIntegrationTest
+@Transactional
 public class OpeningHoursTest {
+    @Autowired
+    MenuCatalog catalog;
+
     @Test
     void restaurantAnswersInItsOwnZone() {
         OpeningHours lunch = new OpeningHours(LocalTime.of(11, 0), LocalTime.of(15, 0));
@@ -24,6 +31,7 @@ public class OpeningHoursTest {
         assertTrue(berlin.isOpenAt(Instant.parse("2026-07-09T10:30:00Z"))); // 12:30 CEST
         assertFalse(berlin.isOpenAt(Instant.parse("2026-11-09T14:30:00Z"))); // 15:30 CET
     }
+
     @Test
     void orderPlacementUsesTheInjectedClock() {
         OrderService atNoon = serviceAt("2026-11-09T11:00:00Z");
@@ -33,12 +41,11 @@ public class OpeningHoursTest {
         assertThrows(RestaurantClosedException.class, () -> atNight.placeOrder(2, Map.of(201L, 1)));
     }
 
-    private static OrderService serviceAt(String instant) {
-        MenuCatalog catalog = TestFixtures.catalog();
+    private OrderService serviceAt(String instant) {
         OrderService service = new OrderService(catalog, new OrdersDAO(), TestFixtures.fixedClock(instant), TestFixtures.limits());
-        OpeningHours hours = new OpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
-        service.addRestaurant(new Restaurant(2L, "Day Cafe", "2 Central Sq", TestFixtures.BERLIN, hours));
-        service.addMenuItem(new MenuItem(201L, 2L, "Coffee", TestFixtures.eur("3.00"), true));
+        Restaurant restaurant = catalog.findRestaurant(2L);
+        restaurant.setOpeningHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
+        catalog.addRestaurant(restaurant);
         return service;
     }
 }

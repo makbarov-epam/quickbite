@@ -1,30 +1,39 @@
-package com.quickbite.tests.ordering;
+package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
-import com.quickbite.catalog.OpeningHours;
-import com.quickbite.catalog.Restaurant;
 import com.quickbite.dao.OrdersDAO;
 import com.quickbite.ordering.Order;
+import com.quickbite.ordering.OrderItem;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.ordering.OrderStatus;
-import com.quickbite.tests.support.TestFixtures;
+import com.quickbite.tests.shared.TestFixtures;
+import com.quickbite.tests.shared.QuickBiteIntegrationTest;
+import com.quickbite.shared.exceptions.NotFoundException;
+import com.quickbite.shared.exceptions.ItemUnavailableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.Map;
+import java.util.List;
+import java.util.LinkedHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@QuickBiteIntegrationTest
+@Transactional
 public final class OrderServiceTest {
+    @Autowired
+    MenuCatalog catalog;
+
     private OrderService service;
 
     @BeforeEach
     void setUp() {
-        service = newService(TestFixtures.catalog(), Clock.systemDefaultZone());
+        service = newService(catalog, Clock.systemDefaultZone());
     }
 
     @Test
@@ -35,17 +44,49 @@ public final class OrderServiceTest {
         assertEquals(TestFixtures.eur("19.20"), order.getTotal());
     }
 
-    @Test void rejectsUnavailableItem() {
+    @Test
+    void rejectsUnavailableItem() {
         assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(103L, 1)));
     }
 
-    @Test void rejectsUnknownRestaurant() {
+    @Test
+    void releasesReservedPortionsWhenALaterItemIsMissing() {
+        int before = catalog.findMenuItem(101L).getPortionsLeft();
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        quantities.put(101L, 2);
+        quantities.put(999999L, 1);
+
+        assertThrows(NotFoundException.class, () -> service.placeOrder(1, quantities));
+
+        assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
+        assertTrue(service.getOrders().isEmpty());
+    }
+
+    @Test
+    void rejectsReservationsLargerThanRemainingPortions() {
+        int before = catalog.findMenuItem(101L).getPortionsLeft();
+
+        assertThrows(ItemUnavailableException.class,
+                () -> service.placeOrder(1, Map.of(101L, before + 1)));
+
+        assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
+        assertTrue(service.getOrders().isEmpty());
+    }
+
+    @Test
+    void unlimitedPortionsStayUnlimited() {
+        service.placeOrder(1, Map.of(102L, 50));
+
+        assertEquals(-1, catalog.findMenuItem(102L).getPortionsLeft());
+    }
+
+    @Test
+    void rejectsUnknownRestaurant() {
         assertThrows(RuntimeException.class, () -> service.placeOrder(99, Map.of(101L, 1)));
     }
+
     @Test
     void rejectsItemFromAnotherRestaurant() {
-        service.addRestaurant(new Restaurant(2, "Night Noodles", "3 Station Rd", TestFixtures.BERLIN, OpeningHours.ALL_DAY));
-        service.addMenuItem(new MenuItem(201, 2, "Ramen", TestFixtures.eur("11.90"), true, 20));
         assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(201L, 1)));
     }
 
@@ -69,10 +110,10 @@ public final class OrderServiceTest {
 
     @Test
     void threeTeasAtTenCentsAreThirtyCents() {
-        service = newService(TestFixtures.catalog(), Clock.systemDefaultZone());
-        service.addRestaurant(new Restaurant(1, "Plov House", "address", ZoneId.of("+05:00"), new OpeningHours(LocalTime.of(0, 0), LocalTime.MAX)));
-        service.addMenuItem(new MenuItem(301, 1, "Sugar Cube", TestFixtures.eur("0.1"), true, 20));
-        Order order = service.placeOrder(1, Map.of(301L, 3));
+        MenuItem tea = catalog.findMenuItem(102L);
+        tea.setPrice(TestFixtures.eur("0.1"));
+        catalog.addMenuItem(tea);
+        Order order = service.placeOrder(1, Map.of(102L, 3));
         assertEquals(TestFixtures.eur("0.3"), order.getTotal());
     }
 
@@ -81,10 +122,15 @@ public final class OrderServiceTest {
         RuntimeException e = assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(103L, 1)));
         assertEquals("ItemUnavailableException", e.getClass().getSimpleName());
     }
+
     @Test
     void lookupStaysFastWithManyOrders() {
+        OrdersDAO orders = new OrdersDAO();
+        Clock clock = Clock.systemUTC();
+        service = new OrderService(catalog, orders, clock, TestFixtures.limits());
+        List<OrderItem> items = List.of(OrderItem.of(catalog.findMenuItem(102L), 1));
         for (int i = 0; i < 200_000; i++) {
-            service.placeOrder(1, Map.of(101L, 1));
+            orders.create(1L, items, clock.instant());
         }
         long start = System.nanoTime();
         for (long id = 1; id <= 10_000; id++) {

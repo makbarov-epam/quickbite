@@ -13,3 +13,4 @@ spring:
     password: quickbite
   flyway:
     baseline-on-migrate: true
+    locations: classpath:db/migration,classpath:db/dev-data

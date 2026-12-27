@@ -3,10 +3,7 @@ package com.quickbite.config;
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
 import com.quickbite.catalog.Restaurant;
-import com.quickbite.dao.InMemoryRepository;
-import com.quickbite.dao.MenuItemDAO;
-import com.quickbite.dao.OrdersDAO;
-import com.quickbite.dao.RestaurantDAO;
+import com.quickbite.dao.*;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderLimits;
 import com.quickbite.ordering.OrderService;
@@ -25,23 +22,9 @@ public class QuickBiteConfig {
         return Clock.systemUTC();
     }
 
-    InMemoryRepository<Restaurant, Long> restaurantRepository() {
-        return new InMemoryRepository<>();
-    }
-
     @Bean
-    InMemoryRepository<MenuItem, Long> menuItemRepository() {
-        return new InMemoryRepository<>();
-    }
-
-    @Bean
-    InMemoryRepository<Order, Long> orderRepository() {
-        return new InMemoryRepository<>();
-    }
-
-    @Bean
-    MenuCatalog menuCatalog(RestaurantDAO restaurantDAO, MenuItemDAO menuItemDAO) {
-        return new MenuCatalog(restaurantDAO, menuItemDAO);
+    MenuCatalog menuCatalog(RestaurantRepository restaurantRepo, MenuItemRepository menuItemRepo) {
+        return new MenuCatalog(restaurantRepo, menuItemRepo);
     }
 
     @Bean
@@ -59,6 +42,4 @@ public class QuickBiteConfig {
         return new OrderLimits(properties.orders().maxLines(),
                 properties.orders().maxQuantityPerLine());
     }
-
-
 }

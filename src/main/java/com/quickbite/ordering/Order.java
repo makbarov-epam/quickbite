@@ -3,16 +3,45 @@ package com.quickbite.ordering;
 import com.quickbite.shared.Money;
 import com.quickbite.shared.exceptions.IllegalOrderTransitionException;
 import com.quickbite.shared.Identifiable;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
-public final class Order implements Identifiable<Long> {
-    private final long id;
-    private final long restaurantId;
-    private final List<OrderItem> items;
+@Entity
+@Table(name = "orders")
+public class Order implements Identifiable<Long> {
+    @Id
+    private long id;
+
+    @Column(name = "restaurant_id", nullable = false)
+    private long restaurantId;
+
+    @ElementCollection
+    @CollectionTable(name = "order_item", joinColumns = @JoinColumn(name = "order_id"))
+    @OrderColumn(name = "line_no")
+    private List<OrderItem> items;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "text")
     private OrderStatus status = OrderStatus.PLACED;
-    private final Instant placedAt;
+
+    @Column(name = "placed_at", nullable = false)
+    private Instant placedAt;
+
+    protected Order() {
+        items = new ArrayList<>();
+    }
 
     public Order(long id, long restaurantId, List<OrderItem> items, Instant instant) {
         if(items.isEmpty()) {
@@ -20,7 +49,7 @@ public final class Order implements Identifiable<Long> {
         }
         this.id = id;
         this.restaurantId = restaurantId;
-        this.items = List.copyOf(items);
+        this.items = new ArrayList<>(items);
         this.placedAt = instant;
     }
 
@@ -28,7 +57,7 @@ public final class Order implements Identifiable<Long> {
     public long getRestaurantId() { return restaurantId; }
     public Instant getPlacedAt() { return placedAt; }
 
-    public List<OrderItem> getItems() { return items; }
+    public List<OrderItem> getItems() { return List.copyOf(items); }
     public OrderStatus getStatus() { return status; }
 
     public void setStatus(OrderStatus status) { transitionTo(status); }

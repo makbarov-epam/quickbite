@@ -1,8 +1,11 @@
 package com.quickbite.catalog;
 
+import jakarta.persistence.Embeddable;
+
 import java.time.LocalTime;
 import java.util.Objects;
 
+@Embeddable
 public record OpeningHours(LocalTime opens, LocalTime closes) {
     public static final OpeningHours ALL_DAY = new OpeningHours(LocalTime.MIDNIGHT, LocalTime.MIDNIGHT);
 

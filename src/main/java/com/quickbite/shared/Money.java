@@ -1,10 +1,13 @@
 package com.quickbite.shared;
 
+import jakarta.persistence.Embeddable;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.Objects;
 
+@Embeddable
 public record Money(BigDecimal amount, Currency currency) implements Comparable<Money> {
 
     public Money {

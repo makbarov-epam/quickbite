@@ -1,11 +1,12 @@
-package com.quickbite.tests.application;
+package com.quickbite.tests.integration;
 
-import com.quickbite.tests.support.QuickBiteIntegrationTest;
+import com.quickbite.tests.shared.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.util.ClassUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -15,17 +16,21 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @QuickBiteIntegrationTest
+@Transactional
 class StatelessBeansTest {
     @Autowired
     ConfigurableApplicationContext context;
+
     @Test
-    void quickBiteSingletonsHaveOnlyFinalFields () {
+    void quickBiteSingletonsHaveOnlyFinalFields() {
         ConfigurableListableBeanFactory factory = context.getBeanFactory();
         List<String> offenders = new ArrayList<>();
         for (String name : factory.getBeanDefinitionNames()) {
-            Class<?> proxied = factory.getType(name);
-            Class<?> type = proxied == null ? null : ClassUtils.getUserClass(proxied);
-            if (!factory.getBeanDefinition(name).isSingleton() || type == null || !type.getPackageName().startsWith("com.quickbite")) {
+            if (!factory.getBeanDefinition(name).isSingleton()) {
+                continue;
+            }
+            Class<?> type = AopProxyUtils.ultimateTargetClass(factory.getBean(name));
+            if (!type.getPackageName().startsWith("com.quickbite")) {
                 continue;
             }
             for (Field field : type.getDeclaredFields()) {

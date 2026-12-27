@@ -8,11 +8,12 @@ import com.quickbite.shared.exceptions.InvalidOrderException;
 import com.quickbite.shared.exceptions.ItemUnavailableException;
 import com.quickbite.shared.exceptions.QuickBiteException;
 import com.quickbite.shared.exceptions.RestaurantClosedException;
+import jakarta.transaction.Transactional;
 
 import java.time.Clock;
 import java.util.*;
 
-public final class OrderService {
+public class OrderService {
 
 
     private final MenuCatalog catalog;
@@ -55,10 +56,11 @@ public final class OrderService {
         orders.remove(orderId);
     }
 
+    @Transactional
     public Order placeOrder(long restaurantId, Map<Long, Integer> quantitiesByMenuItemId) {
         Restaurant restaurant = findRestaurant(restaurantId);
 
-        if(quantitiesByMenuItemId.size() > limits.maxLines()) {
+        if (quantitiesByMenuItemId.size() > limits.maxLines()) {
             throw new InvalidOrderException("At most " + limits.maxLines() + " different items per order");
         }
 
@@ -81,7 +83,7 @@ public final class OrderService {
                     throw new InvalidOrderException("At most " + limits.maxQuantityPerLine() + " of one item per order");
                 }
 
-                if (!item.isAvailable() || !item.tryReserve(quantity)) {
+                if (!catalog.reserveMenuItem(item.getId(), quantity)) {
                     throw new ItemUnavailableException(item.getId(), item.getName());
                 }
                 reserved.put(item, quantity);
@@ -91,7 +93,7 @@ public final class OrderService {
             }
             return orders.create(restaurantId, orderItems, clock.instant());
         } catch (QuickBiteException exception) {
-            reserved.forEach(MenuItem::release);
+            reserved.forEach((item, quantity) -> catalog.releaseMenuItem(item.getId(), quantity));
             throw exception;
         }
 

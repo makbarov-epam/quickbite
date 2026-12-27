@@ -1,9 +1,10 @@
-package com.quickbite.tests.catalog;
+package com.quickbite.tests.integration;
 
-import com.quickbite.tests.support.QuickBiteIntegrationTest;
+import com.quickbite.tests.shared.QuickBiteIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @QuickBiteIntegrationTest
+@Transactional
 class CatalogApiTest {
     @Autowired
     MockMvc mvc;
