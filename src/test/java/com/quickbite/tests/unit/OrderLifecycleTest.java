@@ -4,6 +4,7 @@ import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderItem;
 import com.quickbite.ordering.OrderStatus;
 import com.quickbite.shared.exceptions.IllegalOrderTransitionException;
+import com.quickbite.shared.Address;
 import com.quickbite.shared.Money;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,8 @@ public class OrderLifecycleTest {
         Order order = new Order(
                 1L,
                 1,
+                1L,
+                new Address("1 Old St", "Berlin", "10115", null),
                 List.of(new OrderItem(1, "Item", Money.of("1.00", "USD"), 1)), Instant.now());
         order.accept();
         order.startPreparing();

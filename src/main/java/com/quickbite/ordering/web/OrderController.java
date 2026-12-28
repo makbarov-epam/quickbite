@@ -22,8 +22,11 @@ public class OrderController {
 
     @PostMapping
     ResponseEntity<OrderResponse> place(@Valid @RequestBody PlaceOrderRequest request) {
-        Order order = orderService.placeOrder(request.restaurantId(),
-                request.quantitiesByMenuItemId());
+        Order order = orderService.placeOrder(new PlaceOrderCommand(
+                request.restaurantId(),
+                request.customerId(),
+                request.deliveryAddressId(),
+                request.quantitiesByMenuItemId()));
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()

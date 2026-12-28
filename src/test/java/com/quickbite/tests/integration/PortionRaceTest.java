@@ -2,6 +2,7 @@ package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
+import com.quickbite.customer.CustomerService;
 import com.quickbite.dao.OrderRepository;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderService;
@@ -36,6 +37,9 @@ public class PortionRaceTest {
     @Autowired
     OrderRepository orderRepository;
 
+    @Autowired
+    CustomerService customers;
+
     private OrderService service;
     private MenuItem plov;
     private int originalPortions;
@@ -44,7 +48,7 @@ public class PortionRaceTest {
     @BeforeEach
     void setUp() {
         existingOrderIds = orderRepository.findAll().stream().map(Order::getId).collect(Collectors.toSet());
-        service = new OrderService(catalog, orderRepository, TestFixtures.fixedClock("2026-12-20T12:00:00Z"), TestFixtures.limits());
+        service = new OrderService(catalog, orderRepository, customers, TestFixtures.fixedClock("2026-12-20T12:00:00Z"), TestFixtures.limits());
         plov = catalog.findMenuItem(101L);
         originalPortions = plov.getPortionsLeft();
         plov.release(20 - plov.getPortionsLeft());
@@ -75,7 +79,7 @@ public class PortionRaceTest {
                     startGun.await(); // everyone starts at once
 
                     try {
-                        service.placeOrder(1, Map.of(101L, 1));
+                        service.placeOrder(TestFixtures.order(1, Map.of(101L, 1)));
                         succeeded.incrementAndGet();
                     } catch (ItemUnavailableException e) {
                         soldOut.incrementAndGet();

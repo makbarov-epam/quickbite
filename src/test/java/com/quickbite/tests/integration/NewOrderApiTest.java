@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class NewOrderApiTest {
     private static final String BODY = """
-            {"restaurantId": 1,
+            {"restaurantId": 1, "customerId": 1, "deliveryAddressId": 1,
              "items": [{"menuItemId": 101, "quantity": 2},
                        {"menuItemId": 102, "quantity": 1}]}
             """;
@@ -50,7 +50,14 @@ class NewOrderApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{\"restaurantId\":1,\"items\":[]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":0}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":102,\"quantity\":5000}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101}]}", "{\"items\":[{\"menuItemId\":101,\"quantity\":1}]}", "{\"restaurantId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1},{\"menuItemId\":101,\"quantity\":2}]}"})
+    @ValueSource(strings = {
+            "{\"restaurantId\":1,\"customerId\":1,\"deliveryAddressId\":1,\"items\":[]}",
+            "{\"restaurantId\":1,\"customerId\":1,\"deliveryAddressId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":0}]}",
+            "{\"restaurantId\":1,\"customerId\":1,\"deliveryAddressId\":1,\"items\":[{\"menuItemId\":102,\"quantity\":5000}]}",
+            "{\"restaurantId\":1,\"customerId\":1,\"deliveryAddressId\":1,\"items\":[{\"menuItemId\":101}]}",
+            "{\"customerId\":1,\"deliveryAddressId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1}]}",
+            "{\"restaurantId\":1,\"customerId\":1,\"deliveryAddressId\":1,\"items\":[{\"menuItemId\":101,\"quantity\":1},{\"menuItemId\":101,\"quantity\":2}]}"
+    })
     void rejectsMalformedOrders(String body) throws Exception {
         mvc.perform(post("/api/orders").contentType(APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
     }

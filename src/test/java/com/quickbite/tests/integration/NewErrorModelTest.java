@@ -24,7 +24,7 @@ class NewErrorModelTest {
         mvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"restaurantId":999,"items":[{"menuItemId":101,"quantity":1}]}
+                                {"restaurantId":999,"customerId":1,"deliveryAddressId":1,"items":[{"menuItemId":101,"quantity":1}]}
                                 """))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -36,7 +36,7 @@ class NewErrorModelTest {
         mvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"restaurantId":1,"items":[{"menuItemId":103,"quantity":1}]}
+                                {"restaurantId":1,"customerId":1,"deliveryAddressId":1,"items":[{"menuItemId":103,"quantity":1}]}
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -49,7 +49,7 @@ class NewErrorModelTest {
         mvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"restaurantId":1,"items":[{"menuItemId":101,"quantity":0}]}
+                                {"restaurantId":1,"customerId":1,"deliveryAddressId":1,"items":[{"menuItemId":101,"quantity":0}]}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))

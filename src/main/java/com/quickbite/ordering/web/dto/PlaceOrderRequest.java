@@ -4,6 +4,7 @@ import com.quickbite.shared.DistinctMenuItems;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.util.LinkedHashMap;
@@ -14,6 +15,10 @@ import java.util.stream.Collectors;
 public record PlaceOrderRequest(
         @NotNull
         Long restaurantId,
+        @NotNull @Positive
+        Long customerId,
+        @NotNull @Positive
+        Long deliveryAddressId,
         @NotEmpty @Size(max = 20) @DistinctMenuItems
         List<@NotNull @Valid OrderLineRequest> items) {
     /**

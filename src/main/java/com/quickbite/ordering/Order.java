@@ -1,5 +1,6 @@
 package com.quickbite.ordering;
 
+import com.quickbite.shared.Address;
 import com.quickbite.shared.Money;
 import com.quickbite.shared.exceptions.IllegalOrderTransitionException;
 import com.quickbite.shared.Identifiable;
@@ -37,20 +38,33 @@ public class Order implements Identifiable<Long> {
     @Column(name = "placed_at", nullable = false)
     private Instant placedAt;
 
+    @Column(name = "customer_id")
+    private Long customerId;
+
+    @Embedded
+    @AttributeOverride(name = "street", column = @Column(name = "delivery_street"))
+    @AttributeOverride(name = "city", column = @Column(name = "delivery_city"))
+    @AttributeOverride(name = "postalCode", column = @Column(name = "delivery_postal_code"))
+    @AttributeOverride(name = "instructions", column = @Column(name = "delivery_instructions"))
+    private Address deliveryAddress;
+
+
     protected Order() {
         items = new ArrayList<>();
     }
 
-    public Order(long restaurantId, List<OrderItem> items, Instant placedAt) {
-        this(null, restaurantId, items, placedAt);
+    public Order(long restaurantId, Long customerId, Address deliveryAddress, List<OrderItem> items, Instant placedAt) {
+        this(null, restaurantId, customerId, deliveryAddress, items, placedAt);
     }
 
-    public Order(Long id, long restaurantId, List<OrderItem> items, Instant placedAt) {
+    public Order(Long id, long restaurantId, Long customerId, Address deliveryAddress, List<OrderItem> items, Instant placedAt) {
         if (items.isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one item");
         }
         this.id = id;
         this.restaurantId = restaurantId;
+        this.customerId = Objects.requireNonNull(customerId, "customerId");
+        this.deliveryAddress = Objects.requireNonNull(deliveryAddress, "deliveryAddress");
         this.items = new ArrayList<>(items);
         this.placedAt = Objects.requireNonNull(placedAt, "placedAt");
     }
@@ -61,6 +75,14 @@ public class Order implements Identifiable<Long> {
 
     public long getRestaurantId() {
         return restaurantId;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public Address getDeliveryAddress() {
+        return deliveryAddress;
     }
 
     public Instant getPlacedAt() {

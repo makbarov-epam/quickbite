@@ -2,6 +2,7 @@ package com.quickbite.tests.integration;
 
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
+import com.quickbite.customer.CustomerService;
 import com.quickbite.dao.OrderRepository;
 import com.quickbite.ordering.Order;
 import com.quickbite.ordering.OrderItem;
@@ -32,16 +33,19 @@ public final class OrderServiceTest {
     @Autowired
     OrderRepository orderRepository;
 
+    @Autowired
+    CustomerService customers;
+
     private OrderService service;
 
     @BeforeEach
     void setUp() {
-        service = newService(catalog, orderRepository, Clock.systemDefaultZone());
+        service = newService(catalog, orderRepository, customers, Clock.systemDefaultZone());
     }
 
     @Test
     void placesOrderWithCorrectTotal() {
-        Order order = service.placeOrder(1, Map.of(101L, 2, 102L, 1));
+        Order order = service.placeOrder(TestFixtures.order(1, Map.of(101L, 2, 102L, 1)));
         assertEquals(OrderStatus.PLACED, order.getStatus());
         assertEquals(2, order.getItems().size());
         assertEquals(TestFixtures.eur("19.20"), order.getTotal());
@@ -49,7 +53,7 @@ public final class OrderServiceTest {
 
     @Test
     void rejectsUnavailableItem() {
-        assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(103L, 1)));
+        assertThrows(RuntimeException.class, () -> service.placeOrder(TestFixtures.order(1, Map.of(103L, 1))));
     }
 
     @Test
@@ -60,7 +64,7 @@ public final class OrderServiceTest {
         quantities.put(101L, 2);
         quantities.put(999999L, 1);
 
-        assertThrows(NotFoundException.class, () -> service.placeOrder(1, quantities));
+        assertThrows(NotFoundException.class, () -> service.placeOrder(TestFixtures.order(1, quantities)));
 
         assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
         assertEquals(ordersBefore, service.getOrders().size());
@@ -72,7 +76,7 @@ public final class OrderServiceTest {
         int ordersBefore = service.getOrders().size();
 
         assertThrows(ItemUnavailableException.class,
-                () -> service.placeOrder(1, Map.of(101L, before + 1)));
+                () -> service.placeOrder(TestFixtures.order(1, Map.of(101L, before + 1))));
 
         assertEquals(before, catalog.findMenuItem(101L).getPortionsLeft());
         assertEquals(ordersBefore, service.getOrders().size());
@@ -80,24 +84,24 @@ public final class OrderServiceTest {
 
     @Test
     void unlimitedPortionsStayUnlimited() {
-        service.placeOrder(1, Map.of(102L, 50));
+        service.placeOrder(TestFixtures.order(1, Map.of(102L, 50)));
 
         assertEquals(-1, catalog.findMenuItem(102L).getPortionsLeft());
     }
 
     @Test
     void rejectsUnknownRestaurant() {
-        assertThrows(RuntimeException.class, () -> service.placeOrder(99, Map.of(101L, 1)));
+        assertThrows(RuntimeException.class, () -> service.placeOrder(TestFixtures.order(99, Map.of(101L, 1))));
     }
 
     @Test
     void rejectsItemFromAnotherRestaurant() {
-        assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(201L, 1)));
+        assertThrows(RuntimeException.class, () -> service.placeOrder(TestFixtures.order(1, Map.of(201L, 1))));
     }
 
     @Test
     void advancesOrderThroughServiceActions() {
-        Order order = service.placeOrder(1, Map.of(101L, 1));
+        Order order = service.placeOrder(TestFixtures.order(1, Map.of(101L, 1)));
 
         service.accept(order.getId());
         assertEquals(OrderStatus.ACCEPTED, order.getStatus());
@@ -108,7 +112,7 @@ public final class OrderServiceTest {
         service.deliver(order.getId());
         assertEquals(OrderStatus.DELIVERED, order.getStatus());
 
-        Order cancelledOrder = service.placeOrder(1, Map.of(101L, 1));
+        Order cancelledOrder = service.placeOrder(TestFixtures.order(1, Map.of(101L, 1)));
         service.cancel(cancelledOrder.getId());
         assertEquals(OrderStatus.CANCELLED, cancelledOrder.getStatus());
     }
@@ -118,19 +122,19 @@ public final class OrderServiceTest {
         MenuItem tea = catalog.findMenuItem(102L);
         tea.setPrice(TestFixtures.eur("0.1"));
         catalog.addMenuItem(tea);
-        Order order = service.placeOrder(1, Map.of(102L, 3));
+        Order order = service.placeOrder(TestFixtures.order(1, Map.of(102L, 3)));
         assertEquals(TestFixtures.eur("0.3"), order.getTotal());
     }
 
     @Test
     void callerCanTellSoldOutFromClosed() {
-        RuntimeException e = assertThrows(RuntimeException.class, () -> service.placeOrder(1, Map.of(103L, 1)));
+        RuntimeException e = assertThrows(RuntimeException.class, () -> service.placeOrder(TestFixtures.order(1, Map.of(103L, 1))));
         assertEquals("ItemUnavailableException", e.getClass().getSimpleName());
     }
 
     @Test
     void cancellingWhileIteratingIsSafe() { // 5 orders placed ...
-        Order order = service.placeOrder(1, Map.of(101L, 1));
+        Order order = service.placeOrder(TestFixtures.order(1, Map.of(101L, 1)));
 
         assertDoesNotThrow(() -> {
             for (Order o : service.getOrders()) {
@@ -142,7 +146,7 @@ public final class OrderServiceTest {
         });
     }
 
-    private static OrderService newService(MenuCatalog catalog, OrderRepository orders, Clock clock) {
-        return new OrderService(catalog, orders, clock, TestFixtures.limits());
+    private static OrderService newService(MenuCatalog catalog, OrderRepository orders, CustomerService customers, Clock clock) {
+        return new OrderService(catalog, orders, customers, clock, TestFixtures.limits());
     }
 }

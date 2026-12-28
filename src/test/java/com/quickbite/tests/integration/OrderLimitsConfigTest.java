@@ -23,7 +23,7 @@ class OrderLimitsConfigTest {
         mvc.perform(post("/api/orders")
                         .contentType(APPLICATION_JSON)
                         .content("""
-                                {"restaurantId":1,"items":[{"menuItemId":101,"quantity":1}, {"menuItemId":102,"quantity":1},
+                                {"restaurantId":1,"customerId":1,"deliveryAddressId":1,"items":[{"menuItemId":101,"quantity":1}, {"menuItemId":102,"quantity":1},
                                 {"menuItemId":103,"quantity":1}]}"""))
                 .andExpect(status().isUnprocessableEntity());
     }

@@ -2,6 +2,7 @@ package com.quickbite.tests.integration;
 
 import com.quickbite.dao.OrderRepository;
 import com.quickbite.ordering.Order;
+import com.quickbite.tests.shared.TestFixtures;
 import com.quickbite.ordering.OrderItem;
 import com.quickbite.ordering.OrderService;
 import com.quickbite.ordering.OrderStatus;
@@ -35,7 +36,7 @@ public class OrderPersistenceIT {
         Map<Long, Integer> cart = new LinkedHashMap<>();
         cart.put(101L, 2);
         cart.put(102L, 1);
-        Order placed = orderService.placeOrder(1, cart);
+        Order placed = orderService.placeOrder(TestFixtures.order(1, cart));
 
         entityManager.flush();
         entityManager.clear();                      // forget everything: the next read hits the database
@@ -48,7 +49,7 @@ public class OrderPersistenceIT {
 
     @Test
     public void transitionIsSavedWithoutCallingSave() {
-        long id = orderService.placeOrder(1, Map.of(102L, 1)).getId();
+        long id = orderService.placeOrder(TestFixtures.order(1, Map.of(102L, 1))).getId();
         orderService.accept(id);
         entityManager.flush();
         entityManager.clear();

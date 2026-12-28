@@ -3,7 +3,10 @@ package com.quickbite.ordering;
 import com.quickbite.catalog.MenuCatalog;
 import com.quickbite.catalog.MenuItem;
 import com.quickbite.catalog.Restaurant;
+import com.quickbite.customer.CustomerService;
 import com.quickbite.dao.OrderRepository;
+import com.quickbite.shared.Address;
+import com.quickbite.ordering.web.PlaceOrderCommand;
 import com.quickbite.shared.exceptions.InvalidOrderException;
 import com.quickbite.shared.exceptions.ItemUnavailableException;
 import com.quickbite.shared.exceptions.NotFoundException;
@@ -19,13 +22,15 @@ public class OrderService {
 
     private final MenuCatalog catalog;
     private final OrderRepository orders;
+    private final CustomerService customers;
 
     private final Clock clock;
     private final OrderLimits limits;
 
-    public OrderService(MenuCatalog menuCatalog, OrderRepository orders, Clock clock, OrderLimits limits) {
+    public OrderService(MenuCatalog menuCatalog, OrderRepository orders, CustomerService customers, Clock clock, OrderLimits limits) {
         this.catalog = menuCatalog;
         this.orders = orders;
+        this.customers = customers;
         this.clock = clock;
         this.limits = limits;
     }
@@ -59,10 +64,11 @@ public class OrderService {
     }
 
     @Transactional
-    public Order placeOrder(long restaurantId, Map<Long, Integer> quantitiesByMenuItemId) {
-        Restaurant restaurant = findRestaurant(restaurantId);
+    public Order placeOrder(PlaceOrderCommand orderCommand) {
+        Restaurant restaurant = findRestaurant(orderCommand.restaurantId());
+        Address deliveryAddress = customers.deliveryAddress(orderCommand.customerId(), orderCommand.deliveryAddressId());
 
-        if (quantitiesByMenuItemId.size() > limits.maxLines()) {
+        if (orderCommand.quantitiesByMenuItemId().size() > limits.maxLines()) {
             throw new InvalidOrderException("At most " + limits.maxLines() + " different items per order");
         }
 
@@ -73,13 +79,13 @@ public class OrderService {
         Map<MenuItem, Integer> reserved = new LinkedHashMap<>();
         List<OrderItem> orderItems = new ArrayList<>();
         try {
-            for (Map.Entry<Long, Integer> entry : quantitiesByMenuItemId.entrySet()) {
+            for (Map.Entry<Long, Integer> entry : orderCommand.quantitiesByMenuItemId().entrySet()) {
 
                 int quantity = entry.getValue();
 
                 MenuItem item = catalog.findMenuItem(entry.getKey());
-                if (item.getRestaurantId() != restaurantId) {
-                    throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + restaurantId);
+                if (item.getRestaurantId() != orderCommand.restaurantId()) {
+                    throw new InvalidOrderException("Menu item " + item.getId() + " is not from restaurant " + orderCommand.restaurantId());
                 }
                 if (quantity > limits.maxQuantityPerLine()) {
                     throw new InvalidOrderException("At most " + limits.maxQuantityPerLine() + " of one item per order");
@@ -93,7 +99,7 @@ public class OrderService {
                 OrderItem orderItem = OrderItem.of(item, quantity);
                 orderItems.add(orderItem);
             }
-            return orders.save(new Order(restaurantId, orderItems, clock.instant()));
+            return orders.save(new Order(orderCommand.restaurantId(), orderCommand.customerId(), deliveryAddress, orderItems, clock.instant()));
         } catch (QuickBiteException exception) {
             reserved.forEach((item, quantity) -> catalog.releaseMenuItem(item.getId(), quantity));
             throw exception;

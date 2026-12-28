@@ -14,3 +14,16 @@ ON CONFLICT (id) DO NOTHING;
 -- explicit ids don't advance identity sequences: move them past the demo rows
 SELECT setval(pg_get_serial_sequence('restaurant', 'id'), GREATEST((SELECT max(id) FROM restaurant), 999));
 SELECT setval(pg_get_serial_sequence('menu_item', 'id'),  GREATEST((SELECT max(id) FROM menu_item), 999));
+
+INSERT INTO customer (id, name, email, phone) VALUES
+    (1, 'Alice', 'alice@example.com', '+49 30 111111'),
+    (2, 'Bob',   'bob@example.com',   '+49 30 222222')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO customer_address (id, customer_id, label, street, city, postal_code) VALUES
+    (1, 1, 'Home', '1 Old St',   'Berlin', '10115'),
+    (2, 2, 'Home', '2 Other St', 'Berlin', '10117')
+ON CONFLICT (id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('customer', 'id'),         GREATEST((SELECT max(id) FROM customer), 999));
+SELECT setval(pg_get_serial_sequence('customer_address', 'id'), GREATEST((SELECT max(id) FROM customer_address), 999));
